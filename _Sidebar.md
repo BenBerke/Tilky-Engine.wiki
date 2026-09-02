@@ -5,8 +5,6 @@
   * [[Asset Browser]]
   * [[Creating Your First Level]]
 * [[More Level Stuff]]
-  * [[True Room Over Room]]
-  * [[Sloped Ceilings & Floors]]
 * [[Lua API Documentation]]
   * [[Component Audio Source]]
   * [[Component Camera]]
