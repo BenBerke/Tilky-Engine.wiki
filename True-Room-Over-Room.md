@@ -1,5 +1,3 @@
-# True Room Over Room
-
 True room over room allows multiple playable rooms to occupy the same horizontal position at different heights.
 
 In a traditional sector-based engine, one 2D area normally represents a single space between one floor and one ceiling. Tilky Engine allows a sector to contain multiple vertical layers, making it possible to create one room directly above another.
