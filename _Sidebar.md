@@ -1,6 +1,7 @@
 * [[Home]]
 * [[Getting Started]]
   * [[Before Building a Level]]
+  * [[Getting Familiar with the Menus]]
 * [[User Guide]]
 * [[Lua API Documentation]]
   * [[Component Audio Source]]
