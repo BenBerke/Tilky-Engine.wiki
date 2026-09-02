@@ -2,7 +2,7 @@
 * [[Getting Started]]
 * [[User Guide]]
 * [[Lua API Documentation]]
-  * [[Audio Source Component]]
+  * [[Component Audio Source]]
   * [[Component Camera]]
   * [[Component Collider]]
   * [[Component Decal]]
