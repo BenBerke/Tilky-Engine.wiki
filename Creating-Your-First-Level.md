@@ -6,6 +6,8 @@ Open **Project Settings** using the button in the bottom-right corner of the Map
 
 Select **Create Level**, enter a name such as `FirstLevel`, and press **Create**. The new empty level will become the current level.
 
+Alternatively: Right click inside the Asset Browser, select "New Level" give it a name. Double click on it to open it.
+
 ## 2. Organise Your Assets
 
 Before importing files, it is helpful to create folders for the different kinds of assets your project will use.
