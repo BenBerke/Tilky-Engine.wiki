@@ -3,6 +3,7 @@
   * [[Before Building a Level]]
   * [[Getting Familiar with the Menus]]
   * [[Asset Browser]]
+  * [[Creating Your First Level]]
 * [[User Guide]]
 * [[Lua API Documentation]]
   * [[Component Audio Source]]
