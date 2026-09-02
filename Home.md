@@ -123,13 +123,12 @@ Tilky Engine renders sector maps in true 3D.
 
 The renderer supports:
 
-* Textured walls
-* Floors and ceilings
+* Textured Walls
+* Sloped floors and ceilings
+* True-Room-Over-Room
 * Sprites
 * Decals
-* Entity rendering
-* Debug rendering
-* Depth-tested 3D scenes
+* UI
 
 The engine currently uses **OpenGL** as its rendering backend.
 
