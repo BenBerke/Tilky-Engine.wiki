@@ -1,4 +1,18 @@
-Tilky Engine is a sector-based 3D game engine and editor. Levels are designed from a top-down 2D view, then rendered and tested in 3D.
+# How to Install the Engine
+
+The suggested way to install the engine is through our [Steam Page](https://store.steampowered.com/app/4956400/Tilky_Engine/?beta=0) 
+Alternatively, you can install the engine as a zip file from the [GitHub Page](https://github.com/BenBerke/Tilky-Engine-Launcher/releases)
+
+# Creating your first Project
+If you have have the Steam version simply launch the engine. If you have downloaded the zip from the GitHub page, and launch "Tilky_Launcher.exe" (_Note: Windows Defender may incorrectly mark it as a threat. Simply click "Run anyways" and it should work fine)_
+
+You will be greeted with a page similar to this one:
+
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/b3424890-6b95-4e03-9c46-f965f329bce9" />
+
+Click "Engine Versions" and select the version you want to use. We suggest the latest (stable) version which should appear at the top of the list. 
+Click "Create Project" select an engine version, give it a name and click "Create"
+You will be greeted with a blank level automatically created for you. Go to the next pages to read on how to use the engine. Below are brief overviews
 
 There are 4 main parts you will interact with while making a game:
 
