@@ -157,18 +157,20 @@ Finish any sector currently being drawn, then press **Runtime Editor** in the Ac
 
 Tilky Engine saves the current level before switching to the Runtime Editor. The Runtime Editor displays the level in 3D, allowing you to move around and modify sectors, walls and entities. The exact same menu appears for editing these things in the level editor and the runtime editor. The exact same asset browser also appears in the runtime editor.
 
-Use the Runtime Editor’s camera controls to look around the room. If something looks incorrect, return to the Map Editor, select the relevant sector or wall, make your changes. After you are done with the runtime editor, press Tab to unlock your cursor and close the window. This will send you back to the level editor. Don't forget to press 'Save' to save your changes.
+Use the Runtime Editor’s camera controls to look around the room. If something looks incorrect, you can directly change it in the runtime editor. (Below are the runtime editor controls.) After you make your changes, you can close the window to go back to the level editor. Don't forget to press "Save" to save your changes.
 
 The Runtime Editor is intended for editing a level while viewing it in 3D. **Save and Play** is used later when you want to run the level as part of the game.
 
 # Runtime Editor Controls
+
 * WASD to fly around
-* Scroll middle mouse to change the speed
+* Hold Q and E to change your speed (Q +speed, E -speed)
 * Left shift to go back to the default speed (50 units)
-* Mouse to look
-* Tab to unlock the cursor
-* When the mouse is unlocked, right click to select a thing. (Wall, entity or a sector) Select the floor or the ceiling to edit a sector
-* Left click to lock the cursor
+* Hold middle mouse to look around
+* Right click to edit a thing (To edit a sector, right click on the floor/ceiling)
+* You can drag and drop textures onto walls & and sectors
+* When the mouse is on a wall, hold left click and drag the mouse around to move the wall's texture offset. Scroll middle mouse to change UV scale.
+* When the mouse is on a sector, hold left click and drag the mouse around to move the floor/ceiling's texture offset. Scroll middle mouse to change its height
 
 # Editor Controls
 
@@ -208,7 +210,7 @@ Sector Mode is used to create sectors and edit their properties.
 
 * Left-click on the canvas to use the currently selected drawing tool.
 * Right-click a sector when no drawing is in progress to select it and open its Inspector.
-* Right-click while drawing to cancel the current shape.
+* Right-click while drawing to undo the last vertex placed.
 * Press `Escape` to cancel the current shape.
 * Press `Enter` to confirm the current shape when the selected tool supports manual confirmation.
 * Press `Backspace` to remove the last point placed during the current drawing.
