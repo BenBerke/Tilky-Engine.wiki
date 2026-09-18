@@ -4,7 +4,7 @@ The suggested way to install the engine is through our [Steam Page](https://stor
 Alternatively, you can install the engine as a zip file from the [GitHub Page](https://github.com/BenBerke/Tilky-Engine-Launcher/releases)
 
 # Creating your first Project
-If you have have the Steam version simply launch the engine. If you have downloaded the zip from the GitHub page, and launch "Tilky_Launcher.exe" (_Note: Windows Defender may incorrectly mark it as a threat. Simply click "Run anyways" and it should work fine)_
+If you have have the Steam version simply launch the engine. If you have downloaded the zip from the GitHub page unzip it, and launch "Tilky_Launcher.exe" (_Note: Windows Defender may incorrectly mark it as a threat. Simply click "Run anyways" and it should work fine)_
 
 You will be greeted with a page similar to this one:
 
