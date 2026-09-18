@@ -8,7 +8,7 @@
   * [[True Room Over Room]]
   * [[Sloped Ceilings & Floors]]
 * [[Lua API Documentation]]
-  * [[Example Scripts]]
+  * [[Example Scripts (Notice: This page is for the next update)]]
   * [[Component Audio Source]]
   * [[Component Camera]]
   * [[Component Collider]]
