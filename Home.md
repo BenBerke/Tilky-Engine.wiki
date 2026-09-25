@@ -263,11 +263,6 @@ It may not be the best fit if you need:
 
 This wiki should eventually include:
 
-* Getting Started
-* Creating a Project
-* Editor Overview
-* Building Your First Level
-* Sectors and Walls
 * Textures and Materials
 * Entities and Components
 * Scripting
