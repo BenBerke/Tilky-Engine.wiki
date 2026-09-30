@@ -39,4 +39,5 @@
 * [[Component UI Transform]]
 * [[Component UISprite]]
 * [[Component UIText]]
+* [[Component Model]]
 * [[FAQ]]
