@@ -8,7 +8,7 @@
   * [[True Room Over Room]]
   * [[Sloped Ceilings & Floors]]
 * [[Lua API Documentation]]
-  * [[Getting Started]]
+  * [[Getting Started with Scripting]]
     * [[Example Scripts]] 
       * [[Example Script - Hello World]]
       * [[Example Script - Public Fields]]
