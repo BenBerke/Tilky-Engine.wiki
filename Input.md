@@ -1,279 +1,133 @@
-# Lua Input Bindings
+# Input
 
-The `Input` table exposes keyboard and mouse input handling to Lua scripts. Keys are referenced using string names (e.g. `"W"`, `"Space"`, `"Left"`), which are internally mapped to SDL scancodes.
+`Input` reads the keyboard and mouse.
+
+```lua
+function Update()
+    if Input.GetKeyDown("E") then Debug.Print("E was pressed") end
+end
+```
+
+Keys are named with strings. Input is checked once per frame, so read it in `Update`, not in
+`FixedUpdate` (which may run zero or several times in a frame and miss or repeat a press).
 
 ---
 
-## Key Input
+## Keyboard
 
-### `GetKeyDown`
+| Function | Returns | |
+|---|---|---|
+| `GetKeyDown(key)` | boolean | `true` only on the frame the key was pressed. |
+| `GetKey(key)` | boolean | `true` every frame while the key is held. |
+| `GetKeyUp(key)` | boolean | `true` only on the frame the key was released. |
+| `GetDoubleKey(key, keyTwo)` | boolean | `true` while both keys are held. |
+| `GetDoubleKeyDown(key, keyTwo)` | boolean | `true` on the frame both keys become held: either one was just pressed while the other is down. Good for shortcuts like `"LCtrl", "S"`. |
+| `GetAnyKey()` | string | The name of a held key, or `"UNKNOWN"`. |
+| `GetAnyKeyDown()` | string | The name of a key pressed this frame, or `"UNKNOWN"`. |
+| `GetAnyKeyUp()` | string | The name of a key released this frame, or `"UNKNOWN"`. |
 
-```lua
-local pressed = Input.GetKeyDown(key)
-```
+### Key names
 
-Returns `true` on the frame the key is first pressed.
+| Group | Names |
+|---|---|
+| Letters | `"A"` to `"Z"` (capitals) |
+| Digits | `"0"` to `"9"` (the row above the letters, not the numpad) |
+| Special | `"Space"`, `"Escape"`, `"Enter"`, `"Tab"`, `"Backspace"` |
+| Arrows | `"Left"`, `"Right"`, `"Up"`, `"Down"` |
+| Modifiers | `"LShift"`, `"RShift"`, `"LCtrl"`, `"RCtrl"`, `"LAlt"`, `"RAlt"` |
 
-#### Parameters
+Names are case-sensitive. A name that isn't in this list (`"a"`, `"F1"`, `"Shift"`) is not an
+error: the functions just return `false`, so check the spelling if a key never seems to work.
 
-| Name | Type | Description |
-|------|------|-------------|
-| key | string | Key name (e.g. `"A"`, `"Space"`) |
+Keys are physical positions on a US layout. On other layouts `"Z"` is the key where Z is on a US
+keyboard, which keeps WASD-style controls in the same place.
 
-#### Returns
+### The GetAnyKey functions
 
-```lua
-boolean
-```
-
-`true` if the key was just pressed this frame.
-
----
-
-### `GetKey`
-
-```lua
-local held = Input.GetKey(key)
-```
-
-Returns `true` while the key is being held down.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| key | string |
-
-#### Returns
+If several keys qualify, they return the one that comes first internally (letters, then digits,
+then the rest), and only if it has a name in the table above. Holding `F1` and `LShift` together
+returns `"UNKNOWN"`, because `F1` comes first and has no name. They are best for "press any key to continue" and for simple key rebinding.
 
 ```lua
-boolean
-```
+-- Wait for a key, then remember it as the "use" key.
+local useKey = "E"
+local listening = false
 
-`true` if the key is currently held.
-
----
-
-### `GetKeyUp`
-
-```lua
-local released = Input.GetKeyUp(key)
-```
-
-Returns `true` on the frame the key is released.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| key | string |
-
-#### Returns
-
-```lua
-boolean
-```
-
-`true` if the key was released this frame.
-
----
-
-## Multi-Key Input
-
-### `GetDoubleKeyDown`
-
-```lua
-local pressed = Input.GetDoubleKeyDown(keyA, keyB)
-```
-
-Returns `true` when a specific key combination is first pressed.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| keyA | string |
-| keyB | string |
-
-#### Returns
-
-```lua
-boolean
-```
-
-`true` if both keys are triggered as a combined input.
-
----
-
-### `GetDoubleKey`
-
-```lua
-local held = Input.GetDoubleKey(keyA, keyB)
-```
-
-Returns `true` while both keys are held.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| keyA | string |
-| keyB | string |
-
-#### Returns
-
-```lua
-boolean
-```
-
-`true` if both keys are currently held.
-
----
-
-## Mouse Input
-
-### `GetMouseButtonDown`
-
-```lua
-local pressed = Input.GetMouseButtonDown(button)
-```
-
-Triggered when a mouse button is first pressed.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| button | number |
-
-#### Returns
-
-```lua
-boolean
+function Update()
+    if listening then
+        local key = Input.GetAnyKeyDown()
+        if key ~= "UNKNOWN" then
+            useKey = key
+            listening = false
+        end
+    elseif Input.GetKeyDown(useKey) then
+        Debug.Print("Use!")
+    end
+end
 ```
 
 ---
 
-### `GetMouseButton`
+## Mouse
+
+| Name | Returns | |
+|---|---|---|
+| `GetMouseButtonDown(button)` | boolean | `true` only on the frame the button was pressed. |
+| `GetMouseButton(button)` | boolean | `true` while the button is held. |
+| `GetMouseButtonUp(button)` | boolean | `true` only on the frame the button was released. |
+| `GetMousePosition()` | `Vector2` | The cursor position in window pixels, from the top-left corner. |
+| `MouseLeft`, `MouseMiddle`, `MouseRight` | integer | Button numbers to pass to the functions above. |
 
 ```lua
-local held = Input.GetMouseButton(button)
+if Input.GetMouseButtonDown(Input.MouseLeft) then Fire() end
+if Input.GetMouseButton(Input.MouseRight) then Aim() end
 ```
 
-Returns `true` while the mouse button is held.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| button | number |
-
-#### Returns
-
-```lua
-boolean
-```
+While the game runs, the mouse is captured for mouse look and the cursor is hidden, so
+`GetMousePosition` isn't very useful yet. Mouse look itself is handled by the
+[Player Controller](PlayerController.md), not by scripts.
 
 ---
 
-### `GetMouseButtonUp`
+## Examples
+
+### Toggle a flashlight
 
 ```lua
-local released = Input.GetMouseButtonUp(button)
-```
+-- Scripts/Flashlight.lua (sector script): F switches the room light on and off.
+local on = true
+local litColor
 
-Triggered when a mouse button is released.
-
-#### Parameters
-
-| Name | Type |
-|------|------|
-| button | number |
-
-#### Returns
-
-```lua
-boolean
-```
-
----
-
-### `GetMousePosition`
-
-```lua
-local pos = Input.GetMousePosition()
-```
-
-Returns the current mouse position.
-
-#### Returns
-
-```lua
-Vector2
-```
-
----
-
-## Key Names
-
-Keys are passed as strings:
-
-### Letters
-```
-"A" "B" "C" ... "Z"
-```
-
-### Numbers
-```
-"0" "1" "2" ... "9"
-```
-
-### Common Keys
-```
-"Space"
-"Enter"
-"Escape"
-"Tab"
-"Backspace"
-```
-
-### Arrow Keys
-```
-"Left"
-"Right"
-"Up"
-"Down"
-```
-
-### Modifiers
-```
-"LShift" "RShift"
-"LCtrl"  "RCtrl"
-"LAlt"   "RAlt"
-```
-
----
-
-## Mouse Buttons
-
-```lua
-Input.MouseLeft
-Input.MouseMiddle
-Input.MouseRight
-```
-
----
-
-## Example
-
-```lua
-if Input.GetKeyDown("W") then
-    print("Move forward")
+function Start()
+    litColor = sector.light
 end
 
-if Input.GetMouseButton(Input.MouseLeft) then
-    print("Shooting")
-end
+function Update()
+    if not Input.GetKeyDown("F") then return end
 
-local mousePos = Input.GetMousePosition()
+    on = not on
+    sector:FadeLight(on and litColor or Vector3(20, 20, 20), 0.1)
+end
+```
+
+### Charge a throw while a key is held
+
+```lua
+-- Scripts/ChargeThrow.lua (on the player): hold G to charge, release to throw.
+---@field maxCharge number @ Seconds To Full Power
+maxCharge = 1.5
+
+local charge = 0
+
+function Update()
+    if Input.GetKey("G") then
+        charge = mathT.Min(charge + GameTime.deltaTime, maxCharge)
+    end
+
+    if Input.GetKeyUp("G") then
+        local power = charge / maxCharge   -- 0..1
+        Debug.Print("Throw with power", mathT.Round(power, 2))
+        charge = 0
+    end
+end
 ```
