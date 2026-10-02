@@ -1,257 +1,322 @@
-# Lua Entity Bindings
+# Entity
 
-The `Entities` type exposes a script-side wrapper around engine entities. It allows Lua scripts to query entity validity and safely access attached components.
+An entity is one thing placed in a level: the player, a monster, a lamp, a pickup, a HUD label.
+On its own an entity is just a **name**, some **tags** and an **ID**. Everything it can actually do
+comes from its **components**: a [Transform](Transform.md) gives it a place in the world, a
+[Sprite](Sprite.md) makes it visible, a [Collider](Collider.md) makes it solid, a
+[Script](Script.md) gives it custom behaviour, and so on.
 
-All component accessors return `nil` if the component does not exist on the entity.
+## World entities and UI entities
 
----
+There are two kinds of entity:
 
-## Entity Core
+| Kind | Starts with | Used for |
+|---|---|---|
+| World entity | a [Transform](Transform.md) | Anything that exists in the 3D level. |
+| UI entity | a [UI Transform](UITransform.md) | HUD elements drawn on top of the screen: [Image](UISprite.md) and [Text](UIText.md). |
 
-### `id`
+UI entities are listed separately in the Hierarchy. They have no Transform, so they are never
+"inside" a sector, never collide and `entity:GetSector()` returns `nil` for them.
 
-```lua
-local id = entity.id
-```
+## In the editor
 
-Returns the internal entity ID.
+| Field | What it does |
+|---|---|
+| **Name** | Display name. `Game.FindEntity("Name")` looks entities up by it. Names don't have to be unique. |
+| **Tags** | Labels from the project's tag list (Project Settings). Scripts can test them with `HasTag`, and `Game.FindEntitiesWithTag` finds every entity with one. Scripts can read tags but not change them. |
+| **Components** | The components on this entity. **Add Component** adds one, clicking one opens its settings, and **Remove** deletes it. |
 
-#### Returns
-
-```lua
-number
-```
-
----
-
-### `isValid`
-
-```lua
-local valid = entity.isValid
-```
-
-Returns whether the entity is still valid in the scene.
-
-#### Returns
-
-```lua
-boolean
-```
+An entity can hold **one** of each component, except scripts: it can have any number of
+**Custom Script** components, even several copies of the same script.
 
 ---
 
-## Components
+## Scripting
 
-Each component follows the same pattern:
+In an entity script, the global `entity` is the entity the script is attached to. You can get
+other entities from:
 
-- `hasX` → checks if component exists
-- `x` → returns component or `nil`
+| Where from | How |
+|---|---|
+| A public field | `---@field target Entity` |
+| A callback | `other` in `OnCollisionEnter(other)`, `entity` in a sector's `OnEntityEnter(entity)` |
+| A new one | `Game.CreateEntity()`, see [Creating entities](#creating-entities) |
+| By name | `Game.FindEntity("Player")` (first match or `nil`), `Game.FindEntities("Crate")` (list) |
+| By tag | `Game.FindEntitiesWithTag("enemy")` (list) |
+| By ID | `Game.GetEntity(id)`, for example with a raycast hit's `entityID` |
+| All of them | `Game.GetEntities()` |
+| In a sector | `sector:GetEntities()`, `sector:GetEntitiesWithTag(tag)` |
+| From a script reference | `behaviour.entity` |
+| A raycast | `Game.Raycast(...).entity` |
 
----
+An `Entity` value is a **safe handle**, not the entity itself. If the entity is destroyed, the
+handle stays usable: `isValid` becomes `false`, component properties return `nil`, and writes do
+nothing. Check `isValid` on any entity you keep around between frames.
 
-## Transform
+### Properties
 
-### `hasTransform`
+| Property | Type | | Description |
+|---|---|---|---|
+| `id` | integer | read-only | Stable ID, unique within the level. It never changes while the level is loaded. |
+| `isValid` | boolean | read-only | `false` once the entity has been destroyed. |
+| `name` | string | read/write | The display name. |
+| `enabled` | boolean | read/write | Whether the entity's scripts run. See [enabled](#enabled). |
+| `tagCount` | integer | read-only | Number of tags. |
+| `hasScript` | boolean | read-only | `true` if any script is attached. |
 
-```lua
-local has = entity.hasTransform
-```
+### Components
 
-### `transform`
+Each component has a `has...` flag and a property that returns the component, or `nil` if the
+entity doesn't have one.
 
-```lua
-local t = entity.transform
-```
+| Flag | Component property | Page |
+|---|---|---|
+| `hasTransform` | `transform` | [Transform](Transform.md) |
+| `hasSprite` | `sprite` | [Sprite](Sprite.md) |
+| `hasModel` | `model` | [Model](Model.md) |
+| `hasAudioSource` | `audioSource` | [Audio Source](AudioSource.md) |
+| `hasPlayerController` | `playerController` | [Player Controller](PlayerController.md) |
+| `hasCamera` | `camera` | [Camera](Camera.md) |
+| `hasCollider` | `collider` | [Collider](Collider.md) |
+| `hasRigidbody` | `rigidbody` | [Rigidbody](Rigidbody.md) |
+| `hasUITransform` | `uiTransform` | [UI Transform](UITransform.md) |
+| `hasUISprite` | `uiSprite` | [UI Sprite](UISprite.md) |
+| `hasUIText` | `uiText` | [UI Text](UIText.md) |
 
-Returns the entity's transform component or `nil`.
+Scripts can add and remove them with `AddComponent` and `RemoveComponent`. See
+[Adding and removing components](#adding-and-removing-components).
 
-#### Returns
+### Methods
 
-```lua
-Transform | nil
-```
+Every method also has a camelCase spelling (`destroy`, `getScript`, `hasTag`, ...), except
+`GetSector`, `AddComponent` and `RemoveComponent`.
 
----
+| Method | Returns | Description |
+|---|---|---|
+| `Destroy()` | | Queues the entity for removal at the end of this frame. See [Destroying](#destroying-entities). |
+| `GetScript(name)` | Behaviour | An attached script by name. `"Health"` and `"Player/Health"` both match `Scripts/Player/Health.lua`. With several matches, returns the first. If there's no match, returns an invalid reference (`isValid == false`), never `nil`. |
+| `GetScriptById(instanceId)` | Behaviour | An attached script by its unique instance ID. |
+| `GetScripts()` | Behaviour[] | Every script on the entity. |
+| `HasScriptNamed(name)` | boolean | `true` if a script matching `name` is attached. Same matching as `GetScript`. |
+| `HasTag(tag)` | boolean | `true` if the entity has `tag`. An unknown tag name returns `false`. |
+| `GetTag(index)` | string | The `index`-th tag, 1-based. Raises an error if out of range. |
+| `GetSector()` | Sector or `nil` | The sector the entity stands in, or `nil` outside the map or without a Transform. See [Sector occupancy](Sector.md#occupancy). |
+| `AddComponent(component)` | the component | Adds a component, e.g. `Component.Sprite`, and returns it. See [Adding and removing components](#adding-and-removing-components). |
+| `RemoveComponent(component)` | boolean | Removes a component. `false` if the entity didn't have it. |
 
-## Sprite
+Script references (`Behaviour`) are covered on the [Script](Script.md#behaviour-references) page.
 
-### `hasSprite`
+### Callbacks
 
-```lua
-local has = entity.hasSprite
-```
+Entity scripts can define these, on top of the usual `Start`, `Update` and friends. Details and
+timing are in [Callback Functions](CallbackFunctions.md).
 
-### `sprite`
-
-```lua
-local s = entity.sprite
-```
-
-Returns sprite component or `nil`.
-
-#### Returns
-
-```lua
-Sprite | nil
-```
-
----
-
-## Decal
-
-### `hasDecal`
-
-```lua
-local has = entity.hasDecal
-```
-
-### `decal`
-
-```lua
-local d = entity.decal
-```
-
-Returns decal component or `nil`.
-
----
-
-## Audio Source
-
-### `hasAudioSource`
-
-```lua
-local has = entity.hasAudioSource
-```
-
-### `audioSource`
-
-```lua
-local a = entity.audioSource
-```
-
-Returns audio source component or `nil`.
+| Callback | Called when |
+|---|---|
+| `OnCollisionEnter(other)`, `OnCollision(other)`, `OnCollisionExit(other)` | This entity's solid collider starts touching, keeps touching, or stops touching another. |
+| `OnTriggerEnter(other)`, `OnTrigger(other)`, `OnTriggerExit(other)` | A trigger collider starts, keeps, or stops overlapping (this entity is the trigger, or the thing inside it). |
+| `OnSectorChange(sector)` | This entity moved into a different sector. `sector` is `nil` if it left the map. |
 
 ---
 
-## Script
+## enabled
 
-### `hasScript`
+`entity.enabled` is the entity's on/off switch **for scripts**:
+
+- When it is `false`, none of the entity's scripts get `Update` or `FixedUpdate`, and they don't
+  receive collision, trigger or sector-change callbacks. Each script gets `OnDisable` once.
+- Turning it back on calls `OnEnable` (and `Start`, the first time) on every script whose own
+  Enabled box is ticked.
+- It does **not** hide the entity, stop its physics or stop its sound. A disabled entity is still
+  drawn, still collides and is still counted inside its sector. To make something disappear, change
+  the components themselves: shrink its [Transform](Transform.md) scale to 0 so its sprite or model
+  isn't drawn, and turn off its [collider](Collider.md). See the example below.
+- It is saved with the level.
+
+## Destroying entities
+
+`entity:Destroy()` removes an entity and all of its components. It is safe to call from any
+callback, including on the script's own entity.
+
+The removal is **deferred** to the end of the frame. Until then the entity keeps working: it is
+drawn, it collides, its handle is valid. At the end of the frame every script on it gets
+`OnDestroy`, then it is gone. After that:
+
+- `isValid` is `false` on every handle to it;
+- its sector gets `OnEntityExit`;
+- anything that was touching it gets `OnCollisionExit` / `OnTriggerExit` next frame, with an
+  invalid `other`.
+
+## Creating entities
+
+`Game.CreateEntity()` adds a new, empty world entity to the level and returns it;
+`Game.CreateEntity(true)` adds a UI entity. It starts with only a Transform (or UI Transform). Give
+it more with [`AddComponent`](#adding-and-removing-components). It can't be given a script. See
+[Game.CreateEntity](Game.md#createentity).
+
+## Adding and removing components
 
 ```lua
-local has = entity.hasScript
+local sprite = entity:AddComponent(Component.Sprite)   -- returns the Sprite
+entity:RemoveComponent(Component.Collider)             -- true if there was one
 ```
 
-### `script`
+Components are picked from the global `Component` table. The script editor and VS Code suggest
+its values as you type `Component.`:
+
+| World entities | UI entities |
+|---|---|
+| `Component.Transform`, `Component.Sprite`, `Component.Model`, `Component.AudioSource`, `Component.PlayerController`, `Component.Camera`, `Component.Collider`, `Component.Rigidbody` | `Component.UITransform`, `Component.UISprite`, `Component.UIText` |
+
+- The values are plain numbers. A misspelled one (`Component.Sprit`) is `nil`, and passing `nil` or
+  a number that isn't in the table raises an error.
+- `AddComponent` returns the component, the same value as `entity.sprite`, `entity.collider`, and
+  so on. If the entity already has one, nothing changes and that one is returned.
+- A new component starts with its default settings, listed on its own page. Set what you need on
+  the returned value. Only that component is added: unlike in the editor, adding
+  `Component.PlayerController` doesn't also add a Rigidbody, Collider and Camera.
+- `RemoveComponent` returns `true` if it removed one and `false` if the entity didn't have it.
+  The component is gone straight away: `entity.collider` is `nil` from the next line on, and
+  component values you kept report `isValid == false`.
+- World components can't be added to a UI entity (one with a UI Transform), and UI components
+  can't be added to a world entity (one with a Transform). Trying raises an error.
+- **Scripts** can't be added or removed this way, so there is no `Component.Script`.
+- On an entity that has been destroyed, `AddComponent` returns `nil` and `RemoveComponent`
+  returns `false`.
+
+Changes made while the game runs are not saved into the level. Stopping the game in the editor
+puts every entity back the way it was.
+
+Some components only take part in choices the engine makes **when the level starts**:
+
+- **Player Controller**: only the controller picked at level start ever runs (see
+  [Which controller is used](PlayerController.md#which-controller-is-used)). One added later does
+  nothing. Removing the running one stops player movement for the rest of the level.
+- **Camera**: the first camera with `isActive` on is the one that renders (see
+  [Only one camera renders](Camera.md#only-one-camera-renders)). A new camera starts with `isActive`
+  on, but it only takes over once every camera before it is turned off. Removing the last active
+  camera leaves nothing to draw the level with.
+- **Audio Source**: `playOnStart` has nothing to wait for, so a new source never starts by itself.
+  Call `play()`, or set `looping` with a `soundFileName`.
 
 ```lua
-local s = entity.script
-```
+-- Scripts/Thrower.lua (on the player): F throws a ball with a sprite and a trigger collider.
+---@field speed number
+speed = 300
 
-Returns script component or `nil`.
+local balls = {}
 
----
+function Update()
+    if Input.GetKeyDown(Key.F) then
+        local ball = Game.CreateEntity()
+        ball.name = "Ball"
+        ball.transform.position = entity.transform.position
 
-## Player Controller
+        ball:AddComponent(Component.Sprite).northTextureFileName = "Textures/ball.png"
 
-### `hasPlayerController`
+        local collider = ball:AddComponent(Component.Collider)
+        collider.isTrigger = true
+        collider.scale = Vector3(8, 8, 8)
 
-```lua
-local has = entity.hasPlayerController
-```
+        table.insert(balls, ball)
+    end
 
-### `playerController`
-
-```lua
-local p = entity.playerController
-```
-
-Returns player controller component or `nil`.
-
----
-
-## Camera
-
-### `hasCamera`
-
-```lua
-local has = entity.hasCamera
-```
-
-### `camera`
-
-```lua
-local c = entity.camera
-```
-
-Returns camera component or `nil`.
-
----
-
-## Physics
-
-### Collider
-
-```lua
-entity.hasCollider
-entity.collider
-```
-
-### Rigidbody
-
-```lua
-entity.hasRigidbody
-entity.rigidbody
-```
-
----
-
-## UI Components
-
-### UI Transform
-
-```lua
-entity.hasUITransform
-entity.uiTransform
-```
-
-### UI Sprite
-
-```lua
-entity.hasUISprite
-entity.uiSprite
-```
-
-### UI Text
-
-```lua
-entity.hasUIText
-entity.uiText
-```
-
----
-
-## Example Usage
-
-```lua
-if entity.hasTransform then
-    local t = entity.transform
-    print(t.position.x)
-end
-
-if entity.hasCamera then
-    local cam = entity.camera
-    print("Camera active")
-end
-
-if entity.hasRigidbody then
-    entity.rigidbody:ApplyForce(Vector3(0, 10, 0))
+    for _, ball in ipairs(balls) do
+        if ball.isValid then
+            ball.transform.position = ball.transform.position + entity.camera.forward * speed * GameTime.deltaTime
+        end
+    end
 end
 ```
 
----
+## Examples
 
-## Notes
+### Follow another entity
 
-- All component access is **safe** (returns `nil` if missing).
-- Always check `hasX` before using a component in performance-critical code.
-- This wrapper is designed for scripting convenience, not raw ECS access.
+```lua
+-- Scripts/Follow.lua
+---@field target Entity @ Target
+target = nil
+
+---@field speed number @ Speed
+speed = 30
+
+---@field stopDistance number @ Stop Distance
+stopDistance = 16
+
+function Update()
+    if target == nil or not target.isValid then return end
+
+    local here = entity.transform.position
+    local there = target.transform.position
+    local toTarget = Vector3(there.x - here.x, 0, there.z - here.z)
+
+    if toTarget.length <= stopDistance then return end
+
+    local step = toTarget.normalized * math.min(speed * GameTime.deltaTime, toTarget.length - stopDistance)
+    entity.transform.position = here + step
+end
+```
+
+### Count everything with a tag
+
+```lua
+-- Scripts/EnemyCounter.lua
+local enemies = {}
+
+function Start()
+    enemies = Game.FindEntitiesWithTag("enemy")
+end
+
+function Update()
+    local alive = 0
+    for _, e in ipairs(enemies) do
+        if e.isValid then alive = alive + 1 end
+    end
+
+    if alive == 0 then
+        Debug.Print("All enemies defeated!")
+        entity.enabled = false -- stop checking
+    end
+end
+```
+
+### Hide and show an entity
+
+`enabled` doesn't hide anything, so change the parts you can see and touch. A sprite's colour
+alpha doesn't hide it either (only transparent pixels in the texture are cut out), but a sprite or
+model with a scale of 0 isn't drawn:
+
+```lua
+-- Scripts/Hideable.lua (entity with a Sprite or Model, and optionally a Collider)
+local shownScale
+
+function Start()
+    shownScale = entity.transform.scale
+end
+
+function SetShown(self, shown)
+    if shown then
+        entity.transform.scale = shownScale
+    else
+        entity.transform.scale = Vector3(0, 0, 0)
+    end
+
+    if entity.collider ~= nil then entity.collider.isActive = shown end
+end
+```
+
+Other scripts call it with `thing:GetScript("Hideable"):SetShown(false)`.
+
+### Pick up whatever touches you
+
+```lua
+-- Scripts/Coin.lua (entity with a trigger Collider)
+function OnTriggerEnter(other)
+    if not other.hasPlayerController then return end
+
+    Global.coins = (Global.coins or 0) + 1
+    Debug.Print("Coins:", Global.coins)
+    entity:Destroy()
+end
+```
