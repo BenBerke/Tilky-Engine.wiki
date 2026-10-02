@@ -194,8 +194,8 @@ entity.transform.position = entity.transform.position + Vector3(0, 10, 0)
 
 ## 7. Input
 
-`Input` reads the keyboard and mouse. Key names are strings like `"E"`, `"Space"`, `"LShift"`,
-`"Up"`.
+`Input` reads the keyboard and mouse. Keys come from the `Key` table, like `Key.E`, `Key.Space`,
+`Key.LShift` and `Key.Up`. Type `Key.` and the editor lists them all.
 
 ```lua
 -- Scripts/Jumper.lua (entity with a Rigidbody)
@@ -206,7 +206,7 @@ function Update()
     local body = entity.rigidbody
     if body == nil then return end
 
-    if Input.GetKeyDown("J") and body.isGrounded then
+    if Input.GetKeyDown(Key.J) and body.isGrounded then
         local v = body.velocity
         body.velocity = Vector3(v.x, jumpSpeed, v.z)
     end
@@ -347,9 +347,9 @@ end
 ## 12. What's not available
 
 Only Lua's `base`, `math`, `table` and `string` libraries are loaded: no `os`, `io`, `require` or
-`coroutine`. `Game.CreateEntity()` can add a new entity, but scripts can't add components to it, so
-it has only a Transform. Place anything that needs a sprite, collider or script in the editor ahead
-of time and "switch it on" when you need it: move it into place, make its sprite
+`coroutine`. Scripts can create entities (`Game.CreateEntity()`) and add or remove their
+components (`entity:AddComponent(Component.Sprite)`), but they can't attach scripts. Place anything that
+needs a script in the editor ahead of time and "switch it on" when you need it: move it into place, make its sprite
 visible, turn its collider on. Note that `entity.enabled = false` only pauses the entity's
 **scripts**. The entity is still drawn and still collides. See [Entity](Entity.md#enabled).
 
