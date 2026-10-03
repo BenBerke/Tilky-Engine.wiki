@@ -313,9 +313,9 @@ end
   `false`, so check that.
 - Variables you want other scripts to see must be **global** in the script (no `local`), like
   `health` above.
-- For state the whole level shares (a score, collected keys), use the `Scripts` table:
-  `Scripts.score = (Scripts.score or 0) + 1`. It is shared by every script and is reset when the
-  level starts.
+- For state the whole game shares (a score, collected keys), use the [`Global`](Global.md) table:
+  `Global.score = (Global.score or 0) + 1`. It is shared by every script, keeps its contents when
+  the level changes, and starts empty each time the game starts.
 
 ---
 
