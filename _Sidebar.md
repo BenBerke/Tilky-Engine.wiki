@@ -49,7 +49,6 @@
       * [[Audio Source]]
       * [[Camera]]
       * [[Collider]]
-      * [[Decal]]
       * [[Player Controller]]
       * [[Rigidbody]]
       * [[Script]]
