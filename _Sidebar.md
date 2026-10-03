@@ -10,6 +10,7 @@
 * [[Lua API Documentation]]
   * [[Getting Started with Scripting]]
   * [[Callback Functions]]
+  * [[Globals]]
   * [[Built-in Tables]]  
       * [[Debug]]
       * [[Game]]
