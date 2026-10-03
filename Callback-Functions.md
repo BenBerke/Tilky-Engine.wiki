@@ -185,6 +185,8 @@ are pushed apart by physics.
 
 What counts as a collision:
 
+- Both colliders are **Sphere** colliders, active, and **not** triggers. Box colliders don't
+  collide yet.
 - At least one of the two has a non-static [Rigidbody](Rigidbody.md). Two static things never
   collide with each other.
 - Walls, floors and ceilings are not entities, so they never cause these callbacks.
@@ -237,6 +239,7 @@ pass straight through, and the engine reports the overlap instead.
 - A trigger does **not** need a Rigidbody. A static trigger volume is the usual setup.
 - Two overlapping triggers call each other too.
 - A pair involving a trigger only ever calls the `OnTrigger*` callbacks, never `OnCollision*`.
+- Only Sphere colliders are checked. The trigger's entity must be inside a sector.
 - They fire at the end of the frame, just after the collision callbacks.
 
 ```lua
@@ -244,7 +247,7 @@ pass straight through, and the engine reports the overlap instead.
 function OnTriggerEnter(other)
     if not other.hasPlayerController then return end
 
-    Scripts.checkpoint = entity.transform.position
+    Global.checkpoint = entity.transform.position
     Debug.Print("Checkpoint reached")
 end
 ```
@@ -288,10 +291,10 @@ function OnSectorChange(sector)
     local audio = entity.audioSource
     if audio == nil or sector == nil then return end
 
-    -- Paths are inside Assets/Sounds, with the extension.
-    if sector:HasTag("water") then audio.soundFileName = "Footsteps/splash.wav"
-    elseif sector:HasTag("metal") then audio.soundFileName = "Footsteps/clank.wav"
-    else audio.soundFileName = "Footsteps/step.wav" end
+    -- Paths are inside Assets, with the extension.
+    if sector:HasTag("water") then audio.soundFileName = "Sounds/Footsteps/splash.wav"
+    elseif sector:HasTag("metal") then audio.soundFileName = "Sounds/Footsteps/clank.wav"
+    else audio.soundFileName = "Sounds/Footsteps/step.wav" end
 end
 ```
 
