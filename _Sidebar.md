@@ -45,7 +45,7 @@
       * [[Camera Effects]]
       * [[Level Follow]]
       * [[Debugging]]
-    * [[Components]]
+  * [[Components]]
       * [[Audio Source]]
       * [[Camera]]
       * [[Collider]]
