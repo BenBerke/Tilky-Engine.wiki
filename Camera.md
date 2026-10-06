@@ -14,19 +14,23 @@ any other entity: a security camera, a cutscene viewpoint, a spectator.
 
 ### Only one camera renders
 
-A level can contain many cameras, but only **one** is used at a time: the **first camera whose
-Is Active box is ticked**.
+A level can contain many cameras, but only **one** is used at a time: the one with **Is Active**
+ticked.
+
+- **Ticking a camera's Is Active switches to it** and unticks every other camera, in the
+  inspector or from a script (`camera.isActive = true`). Is Active always shows which camera is in
+  use.
+- Unticking the active camera leaves **no** camera active, and nothing is drawn until a script
+  ticks one.
+- Adding a Camera in the editor ticks it, so it takes over. A Camera added by a script
+  (`entity:AddComponent("Camera")`) starts unticked.
+- A copied entity's camera starts unticked. The original stays active.
 
 When the level starts:
 
-1. The first camera with **Is Active** ticked becomes the active camera, and **Is Active is
-   switched off on every other camera**.
+1. If several cameras were saved ticked, the first one keeps Is Active and the rest are unticked.
 2. If no camera has Is Active ticked, the first camera in the level is used.
 3. If the level has no camera at all, the level doesn't start.
-
-To switch cameras while playing, turn the current one off and the new one on (see
-[Switching cameras](#switching-cameras)). If more than one is active, the first one in the level
-wins, which may not be the one you just turned on.
 
 ### Where the camera is
 
@@ -49,13 +53,21 @@ The direction comes from two angles, in degrees:
 - **`pitch`** tilts up and down. `0` is level, positive looks up and negative looks down.
 
 From those the engine computes `forward`, a unit `Vector3` pointing where the camera looks:
-`(sin(yaw)·cos(pitch), sin(pitch), cos(yaw)·cos(pitch))`. Use it to aim raycasts, projectiles and
-"what am I looking at" checks.
+`(sin(yaw)·cos(pitch), sin(pitch), cos(yaw)·cos(pitch))`. Use it to aim projectiles. For "what am
+I looking at", `camera:Raycast()` already shoots from the eye along this direction (see
+[Scripting](#scripting)).
 
-While a [Player Controller](PlayerController.md) is active, the mouse changes the **active
-camera's** `yaw` and `pitch` every frame, whichever entity that camera is on. The mouse **adds** to
-the current angles, so a script can still nudge them (recoil, screen shake) and the mouse carries on
-from there.
+On screen, **right** is `(-cos(yaw), 0, sin(yaw))`. At yaw `0` that is **-x**, which is the way
+the player strafes with **D**.
+
+While a [Player Controller](PlayerController.md) is active, the mouse changes its own camera's
+`yaw` and `pitch` every frame, **but only while that camera is the active one**. When another
+entity's camera is active (a cutscene or security camera), the mouse does nothing. The mouse
+**adds** to the current angles, so a script can still nudge them (recoil, screen shake) and the
+mouse carries on from there.
+
+The audio **listener**, the "ears" for every [Audio Source](AudioSource.md), is at the active
+camera, facing where it looks, so you hear from where you see.
 
 ### Lens
 
@@ -101,7 +113,7 @@ a script sets them.
 | Property | Type | | Description |
 |---|---|---|---|
 | `isValid` | boolean | read-only | `false` if the entity or its Camera is gone. |
-| `isActive` | boolean | read/write | Whether this camera may render. |
+| `isActive` | boolean | read/write | Whether this is the camera in use. Setting it to `true` switches to this camera and unticks the others. |
 | `yaw` | number | read/write | Degrees, left/right. |
 | `pitch` | number | read/write | Degrees, up/down. |
 | `fov` | number | read/write | Vertical field of view, degrees. |
@@ -122,17 +134,30 @@ local function Forward(yaw, pitch)
 end
 ```
 
+The methods below don't have that delay: they read `yaw` and `pitch` when you call them.
+
+| Method | Returns | Description |
+|---|---|---|
+| `Raycast([length], [requireCollider])` | table or `nil` | Shoots a ray from the eye through the middle of the screen (the crosshair), ignoring the camera's own entity. `length` defaults to `farPlane` and `requireCollider` to `false`. Returns the same hit table as [`Game.Raycast`](Game.md#raycast), or `nil` on a miss. |
+| `GetEyePosition()` | Vector3 | Where the camera sees from: the Transform position, raised by **Eye Height** when the entity has an active Player Controller. See [Where the camera is](#where-the-camera-is). |
+| `WorldToScreen(point)` | Vector2 or `nil` | Where a world `point` shows up on screen, from `(0, 0)` top-left to `(1, 1)` bottom-right, the same space as UI anchors. Values outside `0`–`1` are off screen. `nil` when the point is behind the camera. |
+| `ScreenToRay(x, y)` | Vector3, Vector3 | The ray through a screen point (same `0`–`1` space): returns `origin, direction`, ready for `Game.Raycast`. `ScreenToRay(0.5, 0.5)` is the ray `Raycast` uses. |
+
+Two details:
+
+- The eye is the **body's** eye. When [Smooth stepping](#smooth-stepping) is gliding the view up a
+  step, the drawn view is briefly a little lower than `GetEyePosition()`.
+- `Raycast` skips the camera's own entity. That matters most with `requireCollider = false`, where
+  every entity counts as a box the size of its Transform scale, and the eye is inside your own box.
+
 ## Examples
 
 ### Zoom while holding the right mouse button
 
 ```lua
 -- Scripts/Camera/Zoom.lua (on the player)
----@field zoomFov number @ Zoomed FOV
-zoomFov = 40
-
----@field speed number @ Zoom Speed
-speed = 10
+public number zoomFov = 40
+public number speed = 10
 
 local normalFov
 
@@ -179,6 +204,49 @@ function Update()
 end
 ```
 
+### Shoot whatever is under the crosshair
+
+```lua
+-- Scripts/Camera/Shoot.lua (on the player)
+public number range = 2000
+public number damage = 25
+
+function Update()
+    if not Input.GetMouseButtonDown(Input.MouseLeft) then return end
+
+    local hit = entity.camera:Raycast(range, true)
+    if hit == nil or hit.entity == nil then return end
+
+    local health = hit.entity:GetScript("Health")
+    if health.isValid then health:TakeDamage(damage) end
+end
+```
+
+### A marker that follows an entity on screen
+
+```lua
+-- Scripts/Camera/Marker.lua (on a UI entity with a UITransform and a UISprite)
+public Entity player
+public Entity target
+
+function Update()
+    if player == nil or target == nil or not target.isValid then
+        entity.uiSprite.isActive = false
+        return
+    end
+
+    -- Aim at the target's head, not its feet.
+    local point = target.transform.position + Vector3(0, target.transform.scale.y, 0)
+    local screen = player.camera:WorldToScreen(point)
+
+    entity.uiSprite.isActive = screen ~= nil
+    if screen ~= nil then
+        entity.uiTransform.anchorMin = screen
+        entity.uiTransform.anchorMax = screen
+    end
+end
+```
+
 ### Switching cameras
 
 ```lua
@@ -194,7 +262,7 @@ function Start()
 end
 
 local function Use(index)
-    for i, camera in ipairs(cameras) do camera.isActive = (i == index) end
+    cameras[index].isActive = true -- unticks every other camera
     current = index
 end
 
@@ -205,23 +273,18 @@ function Update()
 end
 ```
 
-The Player Controller always steers with the **active** camera. After switching, the mouse turns
-the new camera, and WASD moves the player relative to where the new camera looks. For a
-cutscene or security-camera view, set the player's `playerController.isActive = false` while it is
-showing, and turn it back on when you switch back.
+Switching to a camera on another entity doesn't stop the [Player Controller](PlayerController.md):
+WASD still moves the player along the player's own camera, but the mouse no longer looks around.
+To freeze the player during a cutscene, also set `playerController.isActive = false`, and turn it
+back on when you switch back.
 
 ### Security camera that sweeps side to side
 
 ```lua
 -- Scripts/Camera/Sweep.lua (on an entity with a Camera, placed high on a wall)
----@field centerYaw number @ Center Yaw
-centerYaw = 0
-
----@field range number @ Sweep Degrees
-range = 45
-
----@field period number @ Seconds Per Sweep
-period = 6
+public number centerYaw = 0
+public number range = 45
+public number period = 6
 
 local t = 0
 
