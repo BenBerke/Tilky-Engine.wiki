@@ -90,8 +90,7 @@ Game.GetEntities()               -- { Entity, ... }
 
 ```lua
 -- Count the enemies left and open the exit when none remain.
----@field exit Sector
-exit = nil
+public Sector exit = nil
 
 function Update()
     for _, e in ipairs(Game.FindEntitiesWithTag("enemy")) do
@@ -173,20 +172,20 @@ nothing within `length`, the result is `nil`. Otherwise it is a table:
     `scale`, standing on its position. Colliders are ignored. This also hits things like
     invisible markers, so `true` is usually what you want.
 
-`transform.position` is at the **feet**. A "look" ray should start at eye height
-(`position.y + playerController.eyeHeight`) and point along the [camera](Camera.md)'s `forward`.
+For a ray from a camera through the crosshair, use
+[`camera:Raycast([length], [requireCollider])`](Camera.md#scripting). It starts at the eye
+(`transform.position` is at the **feet**), follows the camera's current `yaw` and `pitch`, ignores
+the camera's own entity, and returns the same table. `camera:ScreenToRay(x, y)` gives the
+`origin, direction` for any other point on screen.
 
 ```lua
 -- Scripts/Shoot.lua (on the player): damage whatever is under the crosshair.
----@field damage number
-damage = 20
+public number damage = 20
 
 function Update()
     if not Input.GetMouseButtonDown(Input.MouseLeft) then return end
 
-    local p = entity.transform.position
-    local eye = Vector3(p.x, p.y + entity.playerController.eyeHeight, p.z)
-    local hit = Game.Raycast(eye, entity.camera.forward, 2000, entity.id, true)
+    local hit = entity.camera:Raycast(2000, true)
     if hit == nil then return end
 
     if hit.entity ~= nil then
@@ -208,7 +207,7 @@ Game.LoadLevel(levelName)
 
 | Parameter | Type | |
 |---|---|---|
-| `levelName` | string | A level in the project's `Levels` folder, with or without `.bson`: `"Level2"` or `"Level2.bson"`. |
+| `levelName` | string | A level's file name, with or without `.bson`: `"Level2"` or `"Level2.bson"`. The file can be in any folder under `Assets`. |
 
 Switches the game to another level. The level is loaded from its **saved file**, so in the editor,
 unsaved changes to that level aren't included. Save it before pressing Play if you want them.
@@ -232,8 +231,8 @@ again after the new level's first frame.
 Each level has its own player entity, placed in the editor. Entities, sectors and walls you kept in
 variables or in `Global` don't carry over; see [Global](Global.md#rules).
 
-**Errors.** A name that isn't a string, or a level that doesn't exist, raises an error at the call,
-and nothing is queued. If the file exists but can't be read, the error is logged and the game stays
+**Errors.** A name that isn't a string, a level that doesn't exist, or a name that more than one
+level file has, raises an error at the call, and nothing is queued. If the file exists but can't be read, the error is logged and the game stays
 on the current level.
 
 **In the editor.** Pressing **Stop** always puts you back on the level you pressed **Play** on,
@@ -243,8 +242,7 @@ Loading happens in one go, so the game may freeze for a moment while a big level
 
 ```lua
 -- Scripts/Flow/Exit.lua (trigger at the end of the level)
----@field nextLevel string @ Next Level
-nextLevel = "Level2"
+public string nextLevel = "Level2"
 
 function OnTriggerEnter(other)
     if other.hasPlayerController then Game.LoadLevel(nextLevel) end
