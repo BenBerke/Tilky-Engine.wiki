@@ -19,6 +19,13 @@ position, which is the feet:
 
 The Transform's `scale.y` isn't used by sprites. New entities start at scale 32, a 32 × 32 sprite.
 
+### Several on one entity
+
+An entity can have several Sprites, all drawn. Each sits at the Transform position plus its
+`offset` (turned with the entity's rotation). They all use the Transform's scale. `entity.sprite`
+is the first one; `entity:GetComponents(Component.Sprite)` lists them all. See
+[Several components of one type](Entity.md#several-components-of-one-type).
+
 ### Facing the camera
 
 - **Normal sprites** (Is Static off) are **billboards**: they always turn to face the camera around
@@ -53,7 +60,7 @@ the map, so only rotation Y matters. Rotation `0, 0, 0` faces +Z.
   45° slice with 8 sides, or a 90° slice with 4.
 
 To turn a directional sprite, set its rotation: **Rotation Y** in the inspector, or
-`transform:lookAt(point)` / `transform:lookDirection(direction)` from Lua. If the side pictures
+`transform:LookAt(point)` / `transform:LookDirection(direction)` from Lua. If the side pictures
 appear on the opposite sides from what you expected, swap E with W (and NE with NW, SE with SW).
 
 ### Colour and light
@@ -71,11 +78,12 @@ appear on the opposite sides from what you expected, swap E with W (and NE with 
 
 | Field | Lua | Default | Notes |
 |---|---|---|---|
-| **Texture Index** (one per direction) | `northTextureFileName`, ... or `getTextureFileName(slot)` | empty | Image paths relative to `Assets`. |
+| **Texture Index** (one per direction) | `northTextureFileName`, ... or `GetTextureFileName(slot)` | empty | Image paths relative to `Assets`. |
 | **Direction Level** | `sideCount` | Single | See [Directions](#directions). |
 | **Color** | `color` | `1, 1, 1, 1` | Tint. |
 | **Is Static** | | off | Editor only. |
 | **Is Active** | `isActive` | on | Off = not drawn. See [Is Active](#is-active). |
+| **Offset** | `offset` | `0, 0, 0` | See [Several on one entity](#several-on-one-entity). |
 
 ## Scripting
 
@@ -83,6 +91,7 @@ appear on the opposite sides from what you expected, swap E with W (and NE with 
 |---|---|---|---|
 | `isValid` | boolean | read-only | `false` if the entity or its Sprite is gone. |
 | `isActive` | boolean | read/write | `false` hides the sprite. |
+| `offset` | Vector3 | read/write | Position relative to the Transform, turned with its rotation. See [Several on one entity](#several-on-one-entity). |
 | `color` | Vector4 | read/write | Tint, `0..1`. |
 | `sideCount` | integer | read/write | `0` single, `1` 8-sided, `2` 4-sided. Other values are ignored. |
 | `northTextureFileName` | string | read/write | Slot 0. |
@@ -96,10 +105,10 @@ appear on the opposite sides from what you expected, swap E with W (and NE with 
 
 | Method | Description |
 |---|---|
-| `getTextureFileName(slot)` | The texture in `slot`. |
-| `setTextureFileName(slot, fileName)` | Sets the texture in `slot`. |
-| `clearTextureFileName(slot)` | Empties `slot`. |
-| `clearAllTextureFileNames()` | Empties all eight slots. |
+| `GetTextureFileName(slot)` | The texture in `slot`. |
+| `SetTextureFileName(slot, fileName)` | Sets the texture in `slot`. |
+| `ClearTextureFileName(slot)` | Empties `slot`. |
+| `ClearAllTextureFileNames()` | Empties all eight slots. |
 
 > **Slots are numbered from 0**, `0` (N) to `7` (NW), unlike most lists in the Lua API. A slot
 > outside `0..7` is ignored: getters return `""` and setters do nothing.
@@ -119,14 +128,9 @@ e.g. `"Textures/Monsters/imp_front.png"`.
 ```lua
 -- Scripts/Sprites/Animate.lua (single-direction sprite)
 -- Cycles through numbered frames: Textures/Fire/fire1.png, fire2.png, ...
----@field folder string @ Frame Path Prefix
-folder = "Textures/Fire/fire"
-
----@field frameCount int @ Frames
-frameCount = 4
-
----@field fps number @ Frames Per Second
-fps = 8
+public string folder = "Textures/Fire/fire"
+public int frameCount = 4
+public number fps = 8
 
 local t = 0
 local shown = -1
@@ -137,20 +141,23 @@ function Update()
 
     if frame ~= shown then
         shown = frame
-        entity.sprite:setTextureFileName(0, folder .. frame .. ".png")
+        entity.sprite:SetTextureFileName(0, folder .. frame .. ".png")
     end
 end
 ```
 
 Only change the texture when the frame actually changes, not every frame.
 
+For anything more than a simple loop (a picture per direction, different timings per frame,
+sounds on certain frames, switching between walk and idle) use a [Flipbook](Flipbook.md) instead.
+While a Flipbook plays on a sprite, it overwrites that sprite's textures.
+
 ### Flash red when hurt
 
 ```lua
 -- Scripts/Sprites/HurtFlash.lua
 -- Another script calls enemy:GetScript("HurtFlash"):Flash()
----@field flashTime number @ Flash Seconds
-flashTime = 0.15
+public number flashTime = 0.15
 
 local timeLeft = 0
 
@@ -175,7 +182,7 @@ end
 function Update()
     local v = entity.rigidbody.velocity
 
-    if Vector2(v.x, v.z).length > 1 then entity.transform:lookDirection(v) end
+    if Vector2(v.x, v.z).length > 1 then entity.transform:LookDirection(v) end
 end
 ```
 
@@ -183,8 +190,7 @@ end
 
 ```lua
 -- Scripts/Sprites/Pulse.lua
----@field speed number
-speed = 2
+public number speed = 2
 
 local t = 0
 
