@@ -38,7 +38,7 @@ other entities from:
 
 | Where from | How |
 |---|---|
-| A public field | `---@field target Entity` |
+| A public field | `public Entity target` |
 | A callback | `other` in `OnCollisionEnter(other)`, `entity` in a sector's `OnEntityEnter(entity)` |
 | A new one | `Game.CreateEntity()`, see [Creating entities](#creating-entities) |
 | By name | `Game.FindEntity("Player")` (first match or `nil`), `Game.FindEntities("Crate")` (list) |
@@ -67,13 +67,16 @@ nothing. Check `isValid` on any entity you keep around between frames.
 ### Components
 
 Each component has a `has...` flag and a property that returns the component, or `nil` if the
-entity doesn't have one.
+entity doesn't have one. An entity can have **several** components of the same type (every type
+except Transform and UI Transform). The property returns the **first** one, and
+`GetComponents` returns them all. See [Several components of one type](#several-components-of-one-type).
 
 | Flag | Component property | Page |
 |---|---|---|
 | `hasTransform` | `transform` | [Transform](Transform.md) |
 | `hasSprite` | `sprite` | [Sprite](Sprite.md) |
 | `hasModel` | `model` | [Model](Model.md) |
+| `hasFlipbook` | `flipbook` | [Flipbook](Flipbook.md) |
 | `hasAudioSource` | `audioSource` | [Audio Source](AudioSource.md) |
 | `hasPlayerController` | `playerController` | [Player Controller](PlayerController.md) |
 | `hasCamera` | `camera` | [Camera](Camera.md) |
@@ -88,9 +91,6 @@ Scripts can add and remove them with `AddComponent` and `RemoveComponent`. See
 
 ### Methods
 
-Every method also has a camelCase spelling (`destroy`, `getScript`, `hasTag`, ...), except
-`GetSector`, `AddComponent` and `RemoveComponent`.
-
 | Method | Returns | Description |
 |---|---|---|
 | `Destroy()` | | Queues the entity for removal at the end of this frame. See [Destroying](#destroying-entities). |
@@ -101,8 +101,9 @@ Every method also has a camelCase spelling (`destroy`, `getScript`, `hasTag`, ..
 | `HasTag(tag)` | boolean | `true` if the entity has `tag`. An unknown tag name returns `false`. |
 | `GetTag(index)` | string | The `index`-th tag, 1-based. Raises an error if out of range. |
 | `GetSector()` | Sector or `nil` | The sector the entity stands in, or `nil` outside the map or without a Transform. See [Sector occupancy](Sector.md#occupancy). |
-| `AddComponent(component)` | the component | Adds a component, e.g. `Component.Sprite`, and returns it. See [Adding and removing components](#adding-and-removing-components). |
-| `RemoveComponent(component)` | boolean | Removes a component. `false` if the entity didn't have it. |
+| `AddComponent(component)` | the component | Adds a new component, e.g. `Component.Sprite`, after any it already has, and returns it. See [Adding and removing components](#adding-and-removing-components). |
+| `GetComponents(component)` | table | Every component of that type, in order, e.g. `entity:GetComponents(Component.AudioSource)`. An empty table if there are none. |
+| `RemoveComponent(component)` | boolean | With a type (`Component.Collider`), removes **every** component of that type. With a component (`entity.collider`), removes just that one. `false` if there was nothing to remove. |
 
 Script references (`Behaviour`) are covered on the [Script](Script.md#behaviour-references) page.
 
@@ -157,8 +158,9 @@ it more with [`AddComponent`](#adding-and-removing-components). It can't be give
 ## Adding and removing components
 
 ```lua
-local sprite = entity:AddComponent(Component.Sprite)   -- returns the Sprite
-entity:RemoveComponent(Component.Collider)             -- true if there was one
+local sprite = entity:AddComponent(Component.Sprite)   -- returns the new Sprite
+entity:RemoveComponent(sprite)                         -- removes that one Sprite
+entity:RemoveComponent(Component.Collider)             -- removes every Collider; true if there was one
 ```
 
 Components are picked from the global `Component` table. The script editor and VS Code suggest
@@ -166,18 +168,25 @@ its values as you type `Component.`:
 
 | World entities | UI entities |
 |---|---|
-| `Component.Transform`, `Component.Sprite`, `Component.Model`, `Component.AudioSource`, `Component.PlayerController`, `Component.Camera`, `Component.Collider`, `Component.Rigidbody` | `Component.UITransform`, `Component.UISprite`, `Component.UIText` |
+| `Component.Transform`, `Component.Sprite`, `Component.Model`, `Component.Flipbook`, `Component.AudioSource`, `Component.PlayerController`, `Component.Camera`, `Component.Collider`, `Component.Rigidbody` | `Component.UITransform`, `Component.UISprite`, `Component.UIText`, `Component.Flipbook` |
+
+`Component.Flipbook` is the only one that goes on both: on a UI entity it animates a UI Sprite.
 
 - The values are plain numbers. A misspelled one (`Component.Sprit`) is `nil`, and passing `nil` or
   a number that isn't in the table raises an error.
-- `AddComponent` returns the component, the same value as `entity.sprite`, `entity.collider`, and
-  so on. If the entity already has one, nothing changes and that one is returned.
+- `AddComponent` always adds a **new** component after the ones the entity already has, and
+  returns it. On an entity with no Sprite yet, that is the same value as `entity.sprite`.
+  Transform and UI Transform are the exception: an entity has only one, so for those the existing
+  one is returned.
 - A new component starts with its default settings, listed on its own page. Set what you need on
   the returned value. Only that component is added: unlike in the editor, adding
   `Component.PlayerController` doesn't also add a Rigidbody, Collider and Camera.
-- `RemoveComponent` returns `true` if it removed one and `false` if the entity didn't have it.
-  The component is gone straight away: `entity.collider` is `nil` from the next line on, and
-  component values you kept report `isValid == false`.
+- `RemoveComponent(Component.X)` removes **every** component of that type.
+  `RemoveComponent(component)` removes only the component you pass, which must belong to this
+  entity (another entity's raises an error). Either way it returns `true` if something was
+  removed and `false` if not. Removed components are gone straight away: `entity.collider` moves
+  on to the next Collider (or `nil`) from the next line on, and component values you kept report
+  `isValid == false`.
 - World components can't be added to a UI entity (one with a UI Transform), and UI components
   can't be added to a world entity (one with a Transform). Trying raises an error.
 - **Scripts** can't be added or removed this way, so there is no `Component.Script`.
@@ -187,22 +196,63 @@ its values as you type `Component.`:
 Changes made while the game runs are not saved into the level. Stopping the game in the editor
 puts every entity back the way it was.
 
-Some components only take part in choices the engine makes **when the level starts**:
+Some components behave differently when added while the game runs:
 
-- **Player Controller**: only the controller picked at level start ever runs (see
-  [Which controller is used](PlayerController.md#which-controller-is-used)). One added later does
-  nothing. Removing the running one stops player movement for the rest of the level.
-- **Camera**: the first camera with `isActive` on is the one that renders (see
-  [Only one camera renders](Camera.md#only-one-camera-renders)). A new camera starts with `isActive`
-  on, but it only takes over once every camera before it is turned off. Removing the last active
-  camera leaves nothing to draw the level with.
+- **Player Controller**: a new one starts with `isActive` off. Set it to `true` to switch control
+  to it (see [Which controller is used](PlayerController.md#which-controller-is-used)). Removing the
+  running one stops player movement until another is ticked.
+- **Camera**: a new camera starts with `isActive` off, so it doesn't cut the view. Set it to `true`
+  to switch to it (see [Only one camera renders](Camera.md#only-one-camera-renders)). Removing the
+  active camera leaves nothing to draw the level with until another is ticked.
 - **Audio Source**: `playOnStart` has nothing to wait for, so a new source never starts by itself.
-  Call `play()`, or set `looping` with a `soundFileName`.
+  Call `Play()`, or set `looping` with a `soundFileName`.
+
+## Several components of one type
+
+Every component except Transform and UI Transform can be added more than once: two Audio Sources
+so footsteps don't cut off the voice, a Sprite plus a shadow Sprite, several Colliders making one
+shape.
+
+- **Order.** An entity's components of one type have an order. `entity.audioSource` and the other
+  component properties return the **first** one; `entity:GetComponents(Component.AudioSource)`
+  returns all of them in order. In the inspector each one has its own card. Drag a card onto
+  another of the same type to reorder them. The order is saved with the level.
+- **Offsets.** Sprite, Model, Collider and Audio Source have an `offset`: a position relative to the
+  [Transform](Transform.md), turned with the entity's rotation. Use it to place several of them
+  at different spots on one entity.
+- **References.** A `public AudioSource door` field (and the other component fields) points at one
+  exact component, so it keeps pointing at the right one when others are added, removed or
+  reordered. See [public fields](Script.md#public-fields).
+- **What duplicates do:**
+
+| Component | With several on one entity |
+|---|---|
+| Sprite, Model | Each is drawn, at its own offset. They all use the Transform's scale. |
+| Audio Source | Each plays its own sound at its own offset, so they don't cut each other off. |
+| Collider | Together they are one compound shape. Each sits at its offset and pushes the whole entity. Collision and trigger callbacks still fire once per pair of entities. See [Collider](Collider.md#several-on-one-entity). |
+| Rigidbody | Only the **first** one simulates. The others are kept but do nothing. |
+| Camera, Player Controller | Still only one active in the whole level, counting each component: ticking one unticks every other, including the ones on the same entity. |
+| UI Sprite, UI Text | Each is drawn in the UI Transform's rectangle. UI components have no offset. |
+
+```lua
+-- Scripts/Robot.lua: a voice that footsteps can't interrupt.
+local feet, voice
+
+function Start()
+    local sources = entity:GetComponents(Component.AudioSource)
+    feet, voice = sources[1], sources[2]
+    voice.offset = Vector3(0, 12, 0) -- at head height
+end
+
+function Speak()
+    voice.soundFileName = "Sounds/beep"
+    voice:Play()
+end
+```
 
 ```lua
 -- Scripts/Thrower.lua (on the player): F throws a ball with a sprite and a trigger collider.
----@field speed number
-speed = 300
+public number speed = 300
 
 local balls = {}
 
@@ -235,14 +285,9 @@ end
 
 ```lua
 -- Scripts/Follow.lua
----@field target Entity @ Target
-target = nil
-
----@field speed number @ Speed
-speed = 30
-
----@field stopDistance number @ Stop Distance
-stopDistance = 16
+public Entity target = nil
+public number speed = 30
+public number stopDistance = 16
 
 function Update()
     if target == nil or not target.isValid then return end
