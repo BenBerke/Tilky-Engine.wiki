@@ -32,8 +32,9 @@ public <type> <name> = <default>
 | `Behaviour` | another script on some Entity (or `nil`) | `nil` |
 | `Wall` | `Wall` (or `nil` if unassigned) | `nil` |
 | `Sector` | `Sector` (or `nil` if unassigned) | `nil` |
-| `Transform`, `Sprite`, `AudioSource`, `PlayerController`, `Camera`, `Collider`, `Rigidbody` | that component (or `nil`) | `nil` |
+| `Transform`, `Sprite`, `Model`, `Flipbook`, `AudioSource`, `PlayerController`, `Camera`, `Collider`, `Rigidbody` | that component (or `nil`) | `nil` |
 | `Asset` / `Texture` | the asset's path as a string | `nil` |
+| `FlipbookAsset` | a `.fpk` flipbook's path as a string, for [`flipbook:Play`](../wiki/Flipbook.md#scripting) | `nil` |
 
 Array types (`number[]`) are not supported yet.
 
@@ -96,6 +97,9 @@ end
 - `Entity`, `Wall` and `Sector` fields can be filled by dragging a row from the Hierarchy onto the
   field. An entity can also be dragged straight off the level view; it snaps back to where it was
   when you drop it on the field. The dropdown still works too.
+- Component fields (`AudioSource`, `Sprite`, `Collider`, ...) work the same way: drop an entity on
+  the field and it picks that entity's **first** component of that type. An entity without one
+  isn't accepted. To pick a second or third one, use the dropdown.
 - A `Behaviour` field lets one script read and write another script's variables. See
   [Using another script's variables](#using-another-scripts-variables) below.
 - Sector scripts can't declare fields named `sector` or `entity`. Those names are reserved
