@@ -21,6 +21,7 @@ them for public fields.
 | [`OnSectorChange(sector)`](#onsectorchange) | ✓ | | This entity moved into a different sector |
 | [`OnEntityEnter(entity)`](#onentityenter--onentityexit) | | ✓ | An entity entered this sector |
 | [`OnEntityExit(entity)`](#onentityenter--onentityexit) | | ✓ | An entity left this sector |
+| [Flipbook frame events](#flipbook-frame-events) | ✓ | | A [Flipbook](Flipbook.md) reached a frame with an event function |
 
 If a callback is defined on the wrong kind of script (for example `OnEntityEnter` on an entity
 script), it is silently ignored.
@@ -85,11 +86,10 @@ Runs **every frame** while the script is active. `GameTime.deltaTime` is the len
 frame in seconds. Multiply anything that changes over time by it.
 
 ```lua
----@field speed number
-speed = 20
+public number speed = 20
 
 function Update()
-    entity.transform:addPosition(Vector3(0, 0, speed * GameTime.deltaTime))
+    entity.transform:AddPosition(Vector3(0, 0, speed * GameTime.deltaTime))
 end
 ```
 
@@ -199,8 +199,7 @@ whose `isValid` is `false`. Check `other.isValid` before using it in `OnCollisio
 ```lua
 -- Scripts/BouncePad.lua: launch whatever bumps into this entity straight up.
 -- Give the pad a Sphere Collider (not a trigger) and no Rigidbody.
----@field launchSpeed number
-launchSpeed = 180
+public number launchSpeed = 180
 
 function OnCollisionEnter(other)
     local body = other.rigidbody
@@ -254,8 +253,7 @@ end
 
 ```lua
 -- Scripts/HealingPool.lua: heal whoever stands in it, a bit every frame.
----@field healPerSecond number
-healPerSecond = 10
+public number healPerSecond = 10
 
 function OnTrigger(other)
     local health = other:GetScript("Health")
@@ -326,8 +324,7 @@ Called on sector scripts when an entity crosses into or out of their sector.
 ```lua
 -- Scripts/TrapRoom.lua (sector script): lock the door behind the player
 -- and open it once every enemy in the room is gone.
----@field door Sector
-door = nil
+public Sector door = nil
 
 function OnEntityEnter(e)
     if e.hasPlayerController and door ~= nil then door:MoveCeilingToFloor(1, 200) end
@@ -340,18 +337,42 @@ end
 
 ---
 
+## Flipbook frame events
+
+```lua
+function Footstep(frameName) end   -- any name you type into the frame
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `frameName` | string | The name of the frame that was reached. |
+
+Unlike the callbacks above, the function's name is up to you: it's whatever you type into a
+frame's **Event function** box in the flipbook editor. When a [Flipbook](Flipbook.md) reaches that
+frame, the function is called on every enabled script on the entity that defines it.
+
+- It fires each time playback reaches the frame, including every time a loop comes back to it,
+  and for frames skipped over in a slow frame. `SetFrame` doesn't fire it.
+- The callback names in the table above can't be used as event functions.
+- If no script on the entity defines it, a warning is logged once.
+
+See [Flipbook: Frame events](Flipbook.md#frame-events).
+
+---
+
 ## Order within one frame
 
 | # | Step | Callbacks |
 |---|---|---|
 | 1 | Scripts | For each script in turn: `OnEnable`/`Start` or `OnDisable` if its active state changed, then `Update`. Then all `FixedUpdate` steps. |
 | 2 | Sector movement | Floor/ceiling moves and light fades advance. |
-| 3 | Player controller | WASD movement, jumping, mouse look. |
-| 4 | Physics | Gravity, velocity, collisions. |
-| 5 | Sector membership | Every moved entity is assigned to the sector it's in now. |
-| 6 | Sector events | `OnEntityExit`, `OnEntityEnter` (sector scripts), then `OnSectorChange` (entity scripts). |
-| 7 | Contact events | `OnCollisionExit`, `OnCollisionEnter`, `OnCollision`, then `OnTriggerExit`, `OnTriggerEnter`, `OnTrigger`. |
-| 8 | Destroys | Entities queued with `Destroy()` run `OnDestroy` and are removed. |
+| 3 | Flipbooks | Every [Flipbook](Flipbook.md) advances and updates its sprite, then frame events fire. |
+| 4 | Player controller | WASD movement, jumping, mouse look. |
+| 5 | Physics | Gravity, velocity, collisions. |
+| 6 | Sector membership | Every moved entity is assigned to the sector it's in now. |
+| 7 | Sector events | `OnEntityExit`, `OnEntityEnter` (sector scripts), then `OnSectorChange` (entity scripts). |
+| 8 | Contact events | `OnCollisionExit`, `OnCollisionEnter`, `OnCollision`, then `OnTriggerExit`, `OnTriggerEnter`, `OnTrigger`. |
+| 9 | Destroys | Entities queued with `Destroy()` run `OnDestroy` and are removed. |
 
 In step 1, entity scripts run before sector scripts. Something a script does in
 `Update` (moving an entity, starting a door) is already reflected in the events at the end of the
