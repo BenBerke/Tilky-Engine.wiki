@@ -12,13 +12,17 @@ There are two kinds of entity:
 
 | Kind | Starts with | Used for |
 |---|---|---|
-| World entity | [Transform](Transform.md) | Anything that exists in the 3D level. |
-| UI entity | [UI Transform](UITransform.md) | HUD elements drawn on top of the screen: [Image](UISprite.md) and [Text](UIText.md). |
+| World entity | a [Transform](Transform.md) | Anything that exists in the 3D level. |
+| UI entity | a [UI Transform](UITransform.md) | HUD elements drawn on top of the screen: [Image](UISprite.md) and [Text](UIText.md). |
 
 UI entities are listed separately in the Hierarchy. They have no Transform, so they are never
 "inside" a sector, never collide and `entity:GetSector()` returns `nil` for them.
 
 ## In the editor
+
+In **Entity Mode**, press `E` to create a world entity under the cursor. Left click selects an
+entity and dragging moves it (Ctrl/Shift click adds to the selection); left clicking empty space
+deselects. Right click opens an entity's settings.
 
 | Field | What it does |
 |---|---|
