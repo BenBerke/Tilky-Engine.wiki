@@ -368,7 +368,7 @@ The built-in script editor uses the same information for its autocomplete.
 
 ## Where to go next
 
-- [Callback Functions]: when each callback runs, and in what order.
+- Callback Functions: when each callback runs, and in what order.
 - [Entity](Entity.md): everything you can do with `entity`.
 - The component pages, starting from the [[wiki index](https://claude.ai/chat/README.md)](README.md).
-- [Example Scripts: complete example scripts for doors, lifts, pickups, enemies, UI and more.
+- Example Scripts: complete example scripts for doors, lifts, pickups, enemies, UI and more.
