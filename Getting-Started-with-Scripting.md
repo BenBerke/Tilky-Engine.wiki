@@ -9,7 +9,7 @@ You don't need to know Lua already. The language basics used here are explained 
 
 ## 1. What a script is
 
-A script is a `.lua` file in your project's `Assets/Scripts/` folder. On its own it does nothing.
+A script is a `.lua` file anywhere in your project's `Assets` folder. On its own it does nothing.
 It runs once you **attach** it to something:
 
 - **An entity**, through the entity's **Custom Script** component. Most scripts are these.
@@ -32,7 +32,8 @@ Scripts only run while the game is playing, and the game only plays if the level
 **camera**. The quickest setup is a player:
 
 1. Draw at least one sector so there is floor to stand on.
-2. Create an entity and name it `Player`.
+2. Switch to **Entity Mode** (`Q` cycles modes), point at the map and press `E` to create an
+   entity there. Name it `Player`.
 3. Add these components: **Transform**, **Rigidbody**, **Collider** (Sphere), **Camera** and
    **Player Controller**.
 4. In the Player Controller, tick **Is Active**.
@@ -92,9 +93,7 @@ local angle = 0
 
 function Update()
     angle = angle + 90 * GameTime.deltaTime
-
-    local radians = mathT.DegToRad(angle)
-    entity.transform.forward = Vector2(mathT.Sin(radians), mathT.Cos(radians))
+    entity.transform.rotation = mathT.QuaternionFromEuler(0, angle, 0)
 end
 ```
 
@@ -103,9 +102,11 @@ end
 - `GameTime.deltaTime` is how many seconds the last frame took. Multiplying by it turns "90 per
   frame" into "90 per **second**", so the speed is the same on a fast or a slow computer. Do this
   for **everything** that changes over time.
-- `mathT` is the engine's maths table: `Sin`, `Cos`, `Lerp`, `Clamp`, random numbers and more.
-  Lua's own `math` table also works.
-- `transform.forward` is the direction the sprite faces. Only 4- and 8-direction sprites show it.
+- `mathT` is the engine's maths table: `Sin`, `Cos`, `Lerp`, `Clamp`, random numbers, rotations
+  and more. Lua's own `math` table also works.
+- `transform.rotation` is the way the entity faces. `QuaternionFromEuler(0, angle, 0)` turns it
+  `angle` degrees around the vertical axis, like **Rotation Y** in the inspector. A normal sprite
+  always faces the camera, so you see the turn on 4- and 8-direction sprites and on models.
 
 ---
 
@@ -116,25 +117,22 @@ inspector instead, so each entity can have its own value:
 
 ```lua
 -- Scripts/Spin.lua
----@field degreesPerSecond number @ Spin Speed
-degreesPerSecond = 90
+public number degreesPerSecond = 90
 
 local angle = 0
 
 function Update()
     angle = angle + degreesPerSecond * GameTime.deltaTime
-
-    local radians = mathT.DegToRad(angle)
-    entity.transform.forward = Vector2(mathT.Sin(radians), mathT.Cos(radians))
+    entity.transform.rotation = mathT.QuaternionFromEuler(0, angle, 0)
 end
 ```
 
 The rules:
 
-- The `---@field name type @ Label` comment goes **directly above** a top-level
-  `name = default` line. The `@ Label` part is optional.
+- A field is declared at the top level as `public <type> <name> = <default>`. The inspector
+  label comes from the name (`degreesPerSecond` shows as "Degrees Per Second").
 - The default must be a plain value: `90`, `"text"`, `true`, `Vector3(0, 1, 0)` or `nil`. The
-  editor reads it as text without running your script.
+  editor reads it without running your script.
 - The value set in the inspector is applied **after** the top of the file runs. So use the field
   inside functions (like `Start` and `Update`), not at the top level.
 
@@ -142,11 +140,8 @@ Fields can also point at things in the level: another entity, a sector, a wall, 
 another script.
 
 ```lua
----@field target Entity @ Follow Target
-target = nil
-
----@field door Sector
-door = nil
+public Entity target = nil
+public Sector door = nil
 ```
 
 In the inspector these become slots you fill by picking an object. If a slot is left empty, or the
@@ -172,19 +167,19 @@ local transform = entity.transform      -- nil if it has no Transform
 local body = entity.rigidbody           -- nil if it has no Rigidbody
 ```
 
-Each component page lists what you can read and write. One rule catches everyone at first:
-
-**Vectors are copies.** This does nothing:
+Each component page lists what you can read and write. Vector properties can be changed one
+component at a time:
 
 ```lua
-entity.transform.position.y = 50        -- changes a copy, which is then thrown away
+entity.transform.position.y = 50        -- moves the entity
 ```
 
-Read the vector, make a new one, and write it back:
+But a vector you store in a variable is your own **copy**:
 
 ```lua
-local p = entity.transform.position
-entity.transform.position = Vector3(p.x, 50, p.z)
+local start = entity.transform.position
+start.y = 50                            -- only changes `start`, the entity stays put
+entity.transform.position = start       -- now it moves
 
 -- or, with vector maths:
 entity.transform.position = entity.transform.position + Vector3(0, 10, 0)
@@ -199,8 +194,7 @@ entity.transform.position = entity.transform.position + Vector3(0, 10, 0)
 
 ```lua
 -- Scripts/Jumper.lua (entity with a Rigidbody)
----@field jumpSpeed number
-jumpSpeed = 120
+public number jumpSpeed = 120
 
 function Update()
     local body = entity.rigidbody
@@ -260,14 +254,15 @@ Inside a sector script, `sector` is the sector it is attached to.
 
 A script often needs something that isn't its own entity. The options, best first:
 
-1. **A public field** (`---@field door Sector`). You pick it in the inspector, so it can't break
+1. **A public field** (`public Sector door`). You pick it in the inspector, so it can't break
    if something gets renamed.
 2. **Callback arguments**, like `other` in `OnTriggerEnter`.
 3. **Tags.** Give entities a tag in the editor, then use
    `Game.FindEntitiesWithTag("enemy")` or `entity:HasTag("enemy")`.
 4. **Names.** `Game.FindEntity("Player")` returns the first entity with that exact name, or `nil`.
 5. **Raycasts.** `Game.Raycast(origin, direction, length, ignoredEntityID, requireCollider)`
-   returns what a line hits first.
+   returns what a line hits first. `entity.camera:Raycast()` does the same through the middle of
+   the screen.
 
 `Game.Find...` searches every entity in the level. Call it once in `Start` and keep the result,
 not every frame.
@@ -281,8 +276,7 @@ and write its variables, and call its functions with a colon:
 
 ```lua
 -- Scripts/Health.lua
----@field maxHealth number
-maxHealth = 100
+public number maxHealth = 100
 
 health = 0
 
@@ -300,8 +294,7 @@ end
 
 ```lua
 -- Scripts/Spikes.lua (trigger)
----@field damage number
-damage = 25
+public number damage = 25
 
 function OnTriggerEnter(other)
     local health = other:GetScript("Health")
@@ -325,8 +318,7 @@ There is no `wait()` or coroutine library. Count time yourself:
 
 ```lua
 -- Scripts/Blinker.lua (entity with a Sprite)
----@field interval number
-interval = 0.5
+public number interval = 0.5
 
 local timer = 0
 local visible = true
@@ -357,10 +349,20 @@ visible, turn its collider on. Note that `entity.enabled = false` only pauses th
 
 ## 13. Working in an external editor
 
-When scripting starts, the engine writes `Assets/Scripts/.luals/tilky_api.lua`. It describes every
-Tilky type and function. Open your `Scripts` folder in VS Code with the **Lua** extension (LuaLS)
-and you get autocomplete and hover docs for `entity`, `Input`, `Game` and the rest. The built-in
-script editor's autocomplete comes from the same data.
+When scripting starts, the engine writes `.luals/tilky_api.lua` in your project folder, next to
+`project.tilky`. It describes every Tilky type and function. Open the project folder in VS Code with the **Lua** extension (LuaLS)
+and you get autocomplete and hover docs for `entity`, `Input`, `Game` and the rest. Projects made
+in the launcher come with a `.luarc.json` that points LuaLS at that file. For an older project,
+add one yourself:
+
+```json
+{
+  "workspace.library": ["./.luals"],
+  "workspace.checkThirdParty": false
+}
+```
+
+The built-in script editor's autocomplete comes from the same data.
 
 ---
 
