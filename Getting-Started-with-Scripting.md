@@ -50,7 +50,7 @@ See [Player Controller](PlayerController.md) and [Camera](Camera.md) for what ea
 
 ### Create the file
 
-1. Open the **Asset Browser**, right-click, then choose **Create File > Script (.lua)**. Call it `Hello`.
+Open the **Asset Browser**, right-click, then choose **Create File > Script (.lua)**. Call it `Hello`.
 
 The new file already contains a template with a couple of example fields and empty `Start`,
 `Update` and `FixedUpdate` functions. Replace everything in it with this:
