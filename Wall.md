@@ -24,10 +24,45 @@ Every wall has a direction, from `start` to `end`. Looking down on the map:
 
 A one-sided wall has only one of them set; the other is invalid (`4294967295`).
 
+## Top, bottom and middle textures
+
+A wall has three textures, **Top**, **Bottom** and **Middle**, each with its own offset, scale, flip
+and anchor.
+
+- A **solid** wall (a sector on one side only) shows only Top. The inspector calls it **Texture**.
+- A **portal** shows Bottom on the step under the neighbouring room's floor, and Top on everything
+  else: the wall above the neighbour's ceiling, and any slab between two of its floors.
+- **Middle** fills a portal's openings, where both rooms are open space: fences, bars, grates,
+  windows. It always fills the whole opening (each one, when stacked floors leave several), follows
+  sloped floors and ceilings, and is one surface seen from both sides. Transparent pixels show
+  through. With no Middle texture there is nothing in the opening at all. Solid walls have no
+  openings, so their Middle fields are greyed out.
+
+A Middle has two switches of its own:
+
+| Switch | Default | Effect |
+|---|---|---|
+| **Has Collision** | on | Blocks entity colliders like a solid wall. |
+| **Ignored by Raycast** | off | Raycasts pass through it: script raycasts, `LineOfSight`, and clicking it in the runtime editor. |
+
+### Anchor
+
+The anchor is the height a texture is pinned to. When a floor or ceiling moves, a texture pinned
+to the moving edge moves with it; otherwise the edge slides over a texture that stays put.
+
+| Anchor | Lua | Pinned to |
+|---|---|---|
+| **Auto** | `WallAnchor.Auto` | The top edge, except the wall above a neighbour's ceiling, which uses its bottom edge. Doors and lifts carry their textures with them. |
+| **Top Edge** | `WallAnchor.TopEdge` | The piece's top edge. |
+| **Bottom Edge** | `WallAnchor.BottomEdge` | The piece's bottom edge. |
+| **World** | `WallAnchor.World` | World height 0. The texture never moves; use it for door tracks or to line up neighbouring walls. |
+
+The offset is added on top of the anchor. Textures read upright from both sides of a wall.
+
 ## Collision
 
 Physics tests entity colliders against the solid parts of each wall. An opening is passable as
-long as the entity fits through the gap. If the solid part in the way is a low step at the
+long as the entity fits through the gap, unless it has a Middle texture with **Has Collision** on. If the solid part in the way is a low step at the
 entity's feet, and it is no taller than its collider's **Step Size**, the entity steps up onto it
 instead of being blocked. See [Collider](Collider.md#step-size).
 
@@ -37,11 +72,14 @@ instead of being blocked. See [Collider](Collider.md#step-size).
 |---|---|---|
 | **Name** | | Editor only. Scripts can't read it. |
 | **Front Sector** / **Back Sector** | `frontSector` / `backSector` | Set by the map topology. Read-only. |
-| **Texture Index** | `textureFileName` | Texture drawn on the solid parts. Empty means colour only. |
+| **Texture** (solid) / **Top**, **Bottom** (portal) | `topTexture`, `bottomTexture` | Texture drawn on the solid parts. Empty means colour only. |
+| **Middle** (portal) | `middleTexture` | Texture in the openings. Empty means nothing is there. |
 | **Wall Color** | `color` | Tint, `Vector4`, `0..1` per channel. |
-| **UV Offset** | `textureOffset` | Shifts the texture, in texture repeats: `1.0` moves it by one whole image. |
-| **UV Scale** | | How many times the texture repeats. `2.0` means twice as many repeats. Editor only. |
+| **UV Offset** | `topTextureOffset`, `bottomTextureOffset`, `middleTextureOffset` | Shifts the texture, in map units: `32` moves it by one repeat at scale `1`. |
+| **UV Scale** | `topTextureScale`, `bottomTextureScale`, `middleTextureScale` | How many times the texture repeats. `2.0` means twice as many repeats. |
 | **Flip U** / **Flip V** | | Mirror the texture horizontally or vertically. Editor only. |
+| **Anchor** | `topAnchor`, `bottomAnchor`, `middleAnchor` | See [Anchor](#anchor). Auto is the top edge for Middle. |
+| **Has Collision** / **Ignored by Raycast** | `middleHasCollision`, `middleIgnoredByRaycast` | Middle only. See [above](#top-bottom-and-middle-textures). |
 | **Tags** | `HasTag`, `GetTag`, `tagCount` | Read-only from scripts. |
 
 The sector's light also darkens the wall (see [Sector](Sector.md#light)).
@@ -75,16 +113,31 @@ check `isValid`.
 | `length` | number | read-only | Length in map units. |
 | `frontSector` | integer | read-only | **ID** of the front sector. |
 | `backSector` | integer | read-only | **ID** of the back sector. |
+| `isPortal` | boolean | read-only | `true` if there is a sector on both sides, so `bottomTexture` can show. |
 | `color` | Vector4 | read/write | Tint, `0..1`. |
-| `textureOffset` | Vector2 | read/write | Texture shift in repeats. Change it over time to scroll. |
-| `textureFileName` | string | read/write | Texture path relative to `Assets`, e.g. `"Textures/brick.png"`. |
+| `topTexture` | string | read/write | Top texture path relative to `Assets`, e.g. `"Textures/brick.png"`. |
+| `bottomTexture` | string | read/write | Bottom texture path. Only shows on a portal. |
+| `topTextureOffset` | Vector2 | read/write | Top texture shift in map units. Change it over time to scroll. |
+| `bottomTextureOffset` | Vector2 | read/write | Bottom texture shift in map units. |
+| `topTextureScale` | Vector2 | read/write | Top texture repeats per 32 map units. |
+| `bottomTextureScale` | Vector2 | read/write | Bottom texture repeats per 32 map units. |
+| `topAnchor` | WallAnchor | read/write | Where the top texture is pinned, e.g. `WallAnchor.World`. |
+| `bottomAnchor` | WallAnchor | read/write | Where the bottom texture is pinned. |
+| `middleTexture` | string | read/write | Middle texture path, filling the openings. `""` means no middle. |
+| `middleTextureOffset` | Vector2 | read/write | Middle texture shift in map units. |
+| `middleTextureScale` | Vector2 | read/write | Middle texture repeats per 32 map units. |
+| `middleAnchor` | WallAnchor | read/write | Where the middle texture is pinned. |
+| `middleHasCollision` | boolean | read/write | The middle blocks entity colliders. |
+| `middleIgnoredByRaycast` | boolean | read/write | Raycasts and `LineOfSight` pass through the middle. |
 | `tagCount` | integer | read-only | |
 
 ### Methods
 
 | Method | Returns | Description |
 |---|---|---|
-| `ClearTextureFileName()` | | Removes the texture. |
+| `ClearTopTexture()` | | Removes the top texture. |
+| `ClearBottomTexture()` | | Removes the bottom texture. |
+| `ClearMiddleTexture()` | | Removes the middle texture, and with it the middle. |
 | `HasTag(tag)` | boolean | `true` if the wall has `tag`. |
 | `GetTag(index)` | string | The `index`-th tag, 1-based. |
 
@@ -136,7 +189,7 @@ end
 function Update()
     local step = speed * GameTime.deltaTime
     for _, wall in ipairs(walls) do
-        wall.textureOffset = wall.textureOffset + step
+        wall.topTextureOffset = wall.topTextureOffset + step
     end
 end
 ```
@@ -161,7 +214,7 @@ function Update()
     if hit == nil or hit.wall == nil or not hit.wall:HasTag("switch") then return end
 
     -- An unassigned Texture field is an empty string, not nil.
-    if onTexture ~= nil and onTexture ~= "" then hit.wall.textureFileName = onTexture end
+    if onTexture ~= nil and onTexture ~= "" then hit.wall.topTexture = onTexture end
     if door ~= nil then door:MoveCeilingTo(1, door.floorHeight + 40, 60) end
 end
 ```
