@@ -1,7 +1,7 @@
 # Game
 
 `Game` is the table for the **level as a whole**: creating and finding entities, finding the
-sector at a point, casting rays, and moving to another level.
+sector at a point, casting rays, changing the sky, and moving to another level.
 
 ```lua
 local player
@@ -13,7 +13,7 @@ end
 
 | Function | Returns | |
 |---|---|---|
-| [`CreateEntity(isUIEntity)`](#createentity) | `Entity` | Adds a new entity to the level. |
+| [`CreateEntity(isUIEntity)`](#createentity) | `Entity` | Adds a new entity to the level, or a copy of one (prefabs too). |
 | [`FindEntity(name)`](#finding-entities) | `Entity` or `nil` | The first entity with exactly this name. |
 | [`FindEntities(name)`](#finding-entities) | list of `Entity` | Every entity with exactly this name. |
 | [`FindEntitiesWithTag(tag)`](#finding-entities) | list of `Entity` | Every entity with this tag. |
@@ -21,7 +21,16 @@ end
 | [`GetEntities()`](#finding-entities) | list of `Entity` | Every entity in the level. |
 | [`GetSectorAt(position)`](#getsectorat) | `Sector` or `nil` | The sector at a point on the map. |
 | [`Raycast(origin, direction, length, ignoredEntityID, requireCollider)`](#raycast) | table or `nil` | What a line hits first. |
+| [`LineOfSight(from, to)`](#lineofsight) | boolean | Whether anything solid is between two points. |
 | [`LoadLevel(levelName)`](#loadlevel) | | Switches to another level at the end of this frame. |
+| [`SetSkyMode(mode)`, `GetSkyMode()`](#sky) | `SkyMode` | How the sky image wraps around the camera. |
+| [`SetSkyTexture(path)`, `GetSkyTexture()`](#sky) | string | The image for Equirectangular and Cylinder skies. |
+| [`SetSkyCubemapFace(face, path)`, `GetSkyCubemapFace(face)`](#sky) | string | One image of a Cubemap sky. |
+| [`SetSkyRotation(degrees)`, `GetSkyRotation()`](#sky) | number | Turns the sky. |
+| [`SetSkyRotationSpeed(degreesPerSecond)`, `GetSkyRotationSpeed()`](#sky) | number | Keeps the sky turning. |
+| [`SetSkyTint(color)`, `GetSkyTint()`](#sky) | `Vector3` | Colors the sky image. |
+| [`SetSkyHorizonOffset(degrees)`, `GetSkyHorizonOffset()`](#sky) | number | Moves the horizon up or down. |
+| [`SetSkyFallbackColor(color)`, `GetSkyFallbackColor()`](#sky) | `Vector3` | Shown when there is no usable image. |
 
 | Property | Type | | |
 |---|---|---|---|
@@ -34,11 +43,13 @@ end
 ```lua
 Game.CreateEntity()          -- world entity
 Game.CreateEntity(true)      -- UI entity
+Game.CreateEntity(enemy)     -- a copy of an entity, or a new instance of a prefab
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `isUIEntity` | boolean, optional | `true` makes a [UI entity](Entity.md#world-entities-and-ui-entities). Leave it out (or pass `false`) for a world entity. |
+| `entity` | Entity | Instead of a boolean: the new entity is a copy of this one. See [Copies and prefabs](#copies-and-prefabs). |
 
 Adds a new entity to the level right away and returns it. It is the same as placing a new entity in
 the editor:
@@ -50,8 +61,34 @@ the editor:
   now on.
 
 Give it more components with [`AddComponent`](Entity.md#adding-and-removing-components), for
-example `"Sprite"` to draw it or `"Collider"` to make it solid. Scripts can't be added, so a created
-entity can't run a script of its own.
+example `"Sprite"` to draw it or `"Collider"` to make it solid. Scripts can't be added, so an empty
+created entity can't run a script of its own. A copy can (see below).
+
+### Copies and prefabs
+
+Passing an entity makes a copy of it, every component and script included, and returns the copy.
+Its scripts start on the next frame (their `Start` runs then).
+
+The usual way is a prefab: drag a `.prefab` from the Asset Browser onto an `Entity` field, then
+spawn it:
+
+```lua
+public Entity enemy -- a .prefab dropped here in the inspector
+
+function Update()
+    if Input.GetKeyDown(Key.E) then
+        local e = Game.CreateEntity(enemy)
+        e.transform.position = entity.transform.position
+    end
+end
+```
+
+An `Entity` field holding a prefab gives a copy of the prefab's entity that is **not** in the level:
+you can read it (`enemy.name`, `enemy.sprite`...) and change it, which changes what this play
+session spawns from it, but never the `.prefab` file. The new entity starts where the prefab's own
+Transform is.
+
+Passing an entity from the level copies it as it is right now, named with `Copy` added.
 
 Entities created while the game runs are **not** saved into the level. Stopping the game in the
 editor removes them.
@@ -163,11 +200,11 @@ nothing within `length`, the result is `nil`. Otherwise it is a table:
 
 - **Walls**: every solid part of a wall, including the steps above and below an opening.
   The open part of a doorway lets the ray through.
-- **Floors and ceilings** of every interval of every sector. Slopes are **not** taken into
-  account: a sloped surface is hit as if it were flat at its **Height** setting.
+- **Floors and ceilings** of every interval of every sector, slopes included: a sloped
+  surface is hit where it actually is, as drawn.
 - **Entities**, depending on `requireCollider`:
-  - `true`: only entities with an active, non-trigger [Collider](Collider.md). Sphere and box
-    shapes are both used.
+  - `true`: only entities with an active, non-trigger [Collider](Collider.md). Sphere, capsule
+    and box shapes are all used.
   - `false`: every entity with a [Transform](Transform.md), using a box the size of its
     `scale`, standing on its position. Colliders are ignored. This also hits things like
     invisible markers, so `true` is usually what you want.
@@ -199,6 +236,43 @@ end
 
 ---
 
+## LineOfSight
+
+```lua
+Game.LineOfSight(from, to)   -- boolean
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `from` | `Vector3` | One end of the line. |
+| `to` | `Vector3` | The other end. |
+
+`true` when nothing solid is between `from` and `to`. Walls (their solid parts, the same as for
+[`Raycast`](#raycast)), floors and ceilings block the line. **Entities never do**, so there is no
+entity to ignore. If `from` and `to` are the same point, the result is `true`.
+
+Use it for "can this enemy see the player?" checks. It is much cheaper than calling `Raycast`
+again and again to step past every entity standing in between.
+
+```lua
+-- Scripts/Guard.lua: notice the player when there is a clear line to their eyes.
+public Entity player
+public number eyeHeight = 12
+
+function Update()
+    if player == nil then return end
+
+    local eyes = entity.transform.position + Vector3(0, eyeHeight, 0)
+    local target = player.transform.position + Vector3(0, eyeHeight, 0)
+
+    if Game.LineOfSight(eyes, target) then
+        Debug.Print("I see you")
+    end
+end
+```
+
+---
+
 ## LoadLevel
 
 ```lua
@@ -218,7 +292,7 @@ the old level: code after the call still runs, and `Game.levelName` is still the
 frame is over:
 
 1. Every script in the old level gets `OnDestroy`.
-2. The new level replaces the old one. Its entities, sectors, sounds and background are all its
+2. The new level replaces the old one. Its entities, sectors, sounds and sky are all its
    own, exactly as saved.
 3. The new level starts just like the first one does: its camera and Player Controller are picked,
    and every script gets `OnEnable` and `Start`.
@@ -266,3 +340,69 @@ Game.levelName   -- "Level2"
 
 The current level's name: its file name in the `Levels` folder, without `.bson`. It changes when
 the new level starts, not when `LoadLevel` is called. Assigning to it raises an error.
+
+---
+
+## Sky
+
+```lua
+function Start()
+    Game.SetSkyMode(SkyMode.Equirectangular)
+    Game.SetSkyTexture("Skies/sunset.png")
+    Game.SetSkyRotationSpeed(2)
+end
+```
+
+Every level has one sky, drawn behind everything: wherever no wall, floor, ceiling or sprite
+covers the screen, you see the sky. To open a ceiling to it, make the ceiling see-through (alpha 0
+in its color). The sky is set in the editor under **World Settings > Rendering > Sky** and saved
+with the level. Changes made from a script last until the level is loaded again, and are undone
+when you stop playing in the editor.
+
+| Mode | Images | |
+|---|---|---|
+| `SkyMode.Cubemap` | six, set with `SetSkyCubemapFace` | A cube around the camera. |
+| `SkyMode.Equirectangular` | one 2:1 panorama, set with `SetSkyTexture` | A sphere around the camera. The middle of the image is Front. |
+| `SkyMode.Cylinder` | one strip, set with `SetSkyTexture` | DOOM's sky. The image repeats every 90 degrees (a 256 pixel wide image), and its rows are tied to the screen: row 0 at the top, row 100 in the middle, 200 rows top to bottom. Looking up and down doesn't move it, just like in DOOM. |
+
+**Directions.** Front is +Z (where a camera with yaw 0 looks), Right is -X, Left is +X, Up is +Y.
+`SkyFace` has `Right`, `Left`, `Up`, `Down`, `Front` and `Back`. Every face is drawn as if you were
+standing inside the cube looking at it, upright. Up has Front along its bottom edge, Down has
+Front along its top edge.
+
+```lua
+-- A cubemap from Assets/Skies/Space.
+local faces = {
+    [SkyFace.Right] = "right", [SkyFace.Left] = "left", [SkyFace.Up] = "up",
+    [SkyFace.Down] = "down", [SkyFace.Front] = "front", [SkyFace.Back] = "back",
+}
+
+function Start()
+    Game.SetSkyMode(SkyMode.Cubemap)
+    for face, name in pairs(faces) do
+        Game.SetSkyCubemapFace(face, "Skies/Space/" .. name .. ".png")
+    end
+end
+```
+
+| Setting | Unit | |
+|---|---|---|
+| Rotation | degrees | Turns the sky the same way camera yaw turns. |
+| Rotation speed | degrees per second | Added to the rotation every frame while the game runs. The editor view never spins. |
+| Horizon offset | degrees | Positive raises the horizon. On Cubemap and Equirectangular skies it moves every point of the sky up by that angle; on a Cylinder sky it is the angle at the middle of the screen. |
+| Tint | `Vector3`, 0..255 | Multiplies the image. White (255, 255, 255) leaves it unchanged. |
+| Fallback color | `Vector3`, 0..255 | Fills the screen when the sky has no usable image: no texture, a Cubemap with a face missing, or an image that fails to load. It also shows through transparent pixels. |
+
+```lua
+-- Dusk: slowly turn the sky red.
+local t = 0
+
+function Update()
+    t = math.min(t + GameTime.deltaTime / 10, 1)
+    Game.SetSkyTint(Vector3(255, 255 - 135 * t, 255 - 135 * t))
+end
+```
+
+`SetSkyMode` raises an error for a value that isn't in `SkyMode`, and the cube face functions do
+the same for a value that isn't in `SkyFace`. Paths are relative to `Assets`; an empty string
+clears the image.
