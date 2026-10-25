@@ -298,14 +298,48 @@ each frame until it arrives. No `Update` code is needed.
 - A floor never passes its ceiling and a ceiling never passes its floor (they stop 0.01 apart).
   Neither passes into the interval above or below.
 - Moves pass on to child sectors, the same as an edit in the inspector.
+- Every move takes an optional last `collision` argument (a [SectorCollision](#sectorcollision)
+  value) that decides what happens when the surface would hit an entity. Leaving it out moves
+  through entities.
+
+### SectorCollision
+
+What a moving floor or ceiling does when it would hit an entity's collider. Pass it as the last
+argument of any move.
+
+| Value | |
+|---|---|
+| `SectorCollision.ForceMove` | Moves through entities as if they weren't there. The default. |
+| `SectorCollision.Stop` | Stops the move at the last height that fit. The move is over (`IsMoving` turns `false`). |
+| `SectorCollision.Retract` | Goes back to the height the move started from, at the same speed. The way back doesn't check for entities. |
+| `SectorCollision.DontMove` | Holds still while blocked and carries on once the entity is out of the way. Stays moving the whole time. |
+
+The check is a simple height test, done every frame the surface moves:
+
+- Only entities inside this sector count (see [How "inside" is decided](#how-inside-is-decided)),
+  and only their active, non-trigger colliders, in the interval being moved.
+- A **ceiling coming down** hits an entity when it would go below the top of its collider.
+- A **floor going up** carries entities standing on it, so it only hits one when it would push
+  it into the ceiling (the collider no longer fits between floor and ceiling).
+- A floor going down or a ceiling going up moves away from entities and is never blocked.
+
+```lua
+-- A door that won't close on the player: it bounces back open instead.
+sector:MoveCeilingToFloor(1, 80, 0, SectorCollision.Retract)
+
+-- A lift that waits for whoever is stuck under the ceiling to get out of the way.
+sector:MoveFloorTo(1, 128, 40, SectorCollision.DontMove)
+```
 
 ### MoveFloorToCeiling / MoveCeilingToFloor
 
 ```lua
 sector:MoveFloorToCeiling(floorIndex, speed)
 sector:MoveFloorToCeiling(floorIndex, speed, gap)
+sector:MoveFloorToCeiling(floorIndex, speed, gap, collision)
 sector:MoveCeilingToFloor(floorIndex, speed)
 sector:MoveCeilingToFloor(floorIndex, speed, gap)
+sector:MoveCeilingToFloor(floorIndex, speed, gap, collision)
 ```
 
 | Parameter | Type | |
@@ -313,6 +347,7 @@ sector:MoveCeilingToFloor(floorIndex, speed, gap)
 | `floorIndex` | integer | Which interval. |
 | `speed` | number | Units per second, above 0. |
 | `gap` | number, optional | Stop this far short of the opposite surface. Default 0 (really 0.01). Not negative. |
+| `collision` | [SectorCollision](#sectorcollision), optional | What to do on hitting an entity. Default `SectorCollision.ForceMove`. Needs `gap` before it. |
 
 Moves the floor up to its ceiling, or the ceiling down to its floor. The target follows the
 opposite surface, so it still stops at the right place if that surface is moving too.
@@ -322,18 +357,22 @@ opposite surface, so it still stops at the right place if that surface is moving
 ```lua
 sector:MoveFloorToCeilingOverTime(floorIndex, seconds)
 sector:MoveFloorToCeilingOverTime(floorIndex, seconds, gap)
+sector:MoveFloorToCeilingOverTime(floorIndex, seconds, gap, collision)
 sector:MoveCeilingToFloorOverTime(floorIndex, seconds)
 sector:MoveCeilingToFloorOverTime(floorIndex, seconds, gap)
+sector:MoveCeilingToFloorOverTime(floorIndex, seconds, gap, collision)
 ```
 
 The same moves, but arriving after `seconds` (not negative; `0` snaps next frame) instead of at a
-set speed.
+set speed. A `SectorCollision.Retract` goes back at the speed the move was given.
 
 ### MoveFloorTo / MoveCeilingTo 
 
 ```lua
 sector:MoveFloorTo(floorIndex, height, speed)
+sector:MoveFloorTo(floorIndex, height, speed, collision)
 sector:MoveCeilingTo(floorIndex, height, speed)
+sector:MoveCeilingTo(floorIndex, height, speed, collision)
 ```
 
 | Parameter | Type | |
@@ -341,6 +380,7 @@ sector:MoveCeilingTo(floorIndex, height, speed)
 | `floorIndex` | integer | Which interval. |
 | `height` | number | Absolute world height to move to. Can be above or below the current height. |
 | `speed` | number | Units per second, above 0. |
+| `collision` | [SectorCollision](#sectorcollision), optional | What to do on hitting an entity. Default `SectorCollision.ForceMove`. |
 
 Moves the floor or ceiling to an exact height, up or down. Use these for multi-stop lifts,
 crushers that stop partway and rising water. If `height` is past the opposite surface, the move
@@ -361,7 +401,9 @@ end
 
 ```lua
 sector:MoveFloorToOverTime(floorIndex, height, seconds)
+sector:MoveFloorToOverTime(floorIndex, height, seconds, collision)
 sector:MoveCeilingToOverTime(floorIndex, height, seconds)
+sector:MoveCeilingToOverTime(floorIndex, height, seconds, collision)
 ```
 
 `MoveFloorTo` / `MoveCeilingTo`, arriving after `seconds` (not negative).
