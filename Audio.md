@@ -14,7 +14,7 @@ Sound comes from an `AudioSource` component (`entity.audioSource`, `nil` if ther
 | `audio.looping` | Loop the sound |
 | `audio.playOnStart` | Whether the level starts it automatically |
 | `audio.referenceDistance`, `maxDistance`, `rollOffFactor` | How volume falls off with distance |
-| `audio.innerConeAngle`, `outerConeAngle`, `outerGain` | Directional sound, pointing the way `transform.rotation` faces (see [Audio Source](../wiki/AudioSource.md#sound-cone)) |
+| `audio.innerConeAngle`, `outerConeAngle`, `outerGain` | Directional sound, pointing the way `transform.rotation` faces (see [Audio Source](Audio-Source#sound-cone)) |
 | `audio:SetSourcePosition(Vector3)` | Move the sound's 3D position until the next frame, when it goes back to the entity |
 
 A sound is named by its path inside `Assets`, for example `"Sounds/Footsteps/step.wav"` for
@@ -138,7 +138,7 @@ end
 ```
 
 Call `PlaySound()` at the moment the state changes. In `UseDoor.lua` (see
-[05_doors.md](05_doors.md)) that is right after `isOpen = true` or `isOpen = false`.
+[05_doors.md](Door)) that is right after `isOpen = true` or `isOpen = false`.
 
 The sound plays where the `soundSource` entity is, so put that entity at the door. If several
 doors share one source, move the entity to the door before playing; the sound follows it:

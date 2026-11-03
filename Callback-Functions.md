@@ -19,9 +19,26 @@ them for public fields.
 | [`OnTrigger(other)`](#ontriggerenter--ontrigger--ontriggerexit) | ✓ | | Every frame while they overlap |
 | [`OnTriggerExit(other)`](#ontriggerenter--ontrigger--ontriggerexit) | ✓ | | They stop overlapping |
 | [`OnSectorChange(sector)`](#onsectorchange) | ✓ | | This entity moved into a different sector |
+| [`OnLevelLoaded()`](#onlevelloaded) | ✓ | | This entity was carried into a new level |
+| [`OnClick()`](#onclick--onrelease--onhoverenter--onhoverexit) | ✓ | | The left mouse button went down on this entity's [UI Button](UIButton) |
+| [`OnRelease()`](#onclick--onrelease--onhoverenter--onhoverexit) | ✓ | | The left mouse button was let go after a click on it |
+| [`OnHoverEnter()`](#onclick--onrelease--onhoverenter--onhoverexit) | ✓ | | The cursor came onto the button |
+| [`OnHoverExit()`](#onclick--onrelease--onhoverenter--onhoverexit) | ✓ | | The cursor left the button |
+| [`OnPathfinderArrived()`](#onpathfinderarrived) | ✓ | | This entity's [Pathfinder](Pathfinder) got to its destination |
+| [`OnPathfinderBlocked()`](#other-pathfinder-callbacks) | ✓ | | The way it is walking got blocked |
+| [`OnPathfinderStuck()`](#other-pathfinder-callbacks) | ✓ | | It has made no progress for its Stuck Time |
+| [`OnPathfinderStartedMoving()`](#other-pathfinder-callbacks) | ✓ | | It started walking |
+| [`OnPathfinderStoppedMoving()`](#other-pathfinder-callbacks) | ✓ | | It stopped walking |
+| [`OnTargetSpotted(target)`](#monster-ai-callbacks) | ✓ | | Its [Monster AI](Monster-AI) woke and started chasing |
+| [`OnTargetLost()`](#monster-ai-callbacks) | ✓ | | It has nothing left to chase |
+| [`OnMeleeReady(target)`](#monster-ai-callbacks) | ✓ | | It decided on a melee attack |
+| [`OnMissileReady(target)`](#monster-ai-callbacks) | ✓ | | It decided on a ranged attack |
+| [`OnPain(attacker)`](#monster-ai-callbacks) | ✓ | | A `Hurt` passed its Pain Chance |
+| [`OnActive()`](#monster-ai-callbacks) | ✓ | | Now and then while chasing |
+| [`OnDeath(attacker)`](#monster-ai-callbacks) | ✓ | | Its health reached 0 |
 | [`OnEntityEnter(entity)`](#onentityenter--onentityexit) | | ✓ | An entity entered this sector |
 | [`OnEntityExit(entity)`](#onentityenter--onentityexit) | | ✓ | An entity left this sector |
-| [Flipbook frame events](#flipbook-frame-events) | ✓ | | A [Flipbook](Flipbook.md) reached a frame with an event function |
+| [Flipbook frame events](#flipbook-frame-events) | ✓ | | A [Flipbook](Flipbook) reached a frame with an event function |
 
 If a callback is defined on the wrong kind of script (for example `OnEntityEnter` on an entity
 script), it is silently ignored.
@@ -41,7 +58,7 @@ Most callbacks only run while a script is **active**:
   disabled.
 
 Scripts can switch both flags at run time: `entity.enabled = false` on an entity, and
-`behaviour.enabled = false` on a script reference (see [Script](Script.md#behaviour-references)).
+`behaviour.enabled = false` on a script reference (see [Script](Script#behaviour-references)).
 Disabling the entity doesn't change each script's own flag, so re-enabling the entity brings back
 exactly the scripts that were enabled before.
 
@@ -152,7 +169,11 @@ Runs once when a script instance is torn down:
 
 - its entity was destroyed with `entity:Destroy()`;
 - the script was removed from its entity or sector, or the sector was deleted;
-- the level stops (leaving play mode).
+- the level is left for another one with [`Game.LoadLevel`](Game#loadlevel) or
+  [`Game.RestartLevel`](Game#restartlevel).
+
+It does **not** run when the game ends: pressing **Stop** in the editor, closing the exported game,
+or [`Game.Quit`](Game#quit). Don't rely on `OnDestroy` to save progress at the end of a session.
 
 `OnDestroy` only runs if `Start` ran first. A script that was never active has nothing to tear
 down, so it gets no `OnDestroy`.
@@ -172,9 +193,9 @@ function OnCollisionExit(other) end
 
 | Parameter | Type | |
 |---|---|---|
-| `other` | [`Entity`](Entity.md) | The entity this one collided with. |
+| `other` | [`Entity`](Entity) | The entity this one collided with. |
 
-Called on entity scripts when this entity's [Collider](Collider.md) and another entity's collider
+Called on entity scripts when this entity's [Collider](Collider) and another entity's collider
 are pushed apart by physics.
 
 - `OnCollisionEnter` runs on the first frame of contact.
@@ -185,9 +206,8 @@ are pushed apart by physics.
 
 What counts as a collision:
 
-- Both colliders are **Sphere** colliders, active, and **not** triggers. Box colliders don't
-  collide yet.
-- At least one of the two has a non-static [Rigidbody](Rigidbody.md). Two static things never
+- Both colliders are active and **not** triggers. Any shapes work: sphere, capsule or box.
+- At least one of the two has a non-static [Rigidbody](Rigidbody). Two static things never
   collide with each other.
 - Walls, floors and ceilings are not entities, so they never cause these callbacks.
 - Two bodies resting against each other keep a tiny overlap, so `OnCollision` keeps firing while
@@ -211,7 +231,7 @@ end
 ```
 
 Pushing the **player** sideways works, but only briefly: the built-in
-[Player Controller](PlayerController.md#movement) pulls the player's horizontal velocity back toward
+[Player Controller](Player-Controller#movement) pulls the player's horizontal velocity back toward
 what the movement keys ask for, at its Acceleration / Deceleration rate. Upward velocity is kept,
 so launches and jump pads work.
 
@@ -227,9 +247,9 @@ function OnTriggerExit(other) end
 
 | Parameter | Type | |
 |---|---|---|
-| `other` | [`Entity`](Entity.md) | The entity overlapping the trigger, or the trigger itself when this script is on the other entity. |
+| `other` | [`Entity`](Entity) | The entity overlapping the trigger, or the trigger itself when this script is on the other entity. |
 
-A trigger is a [Collider](Collider.md) with **Is Trigger** ticked. Nothing collides with it: things
+A trigger is a [Collider](Collider) with **Is Trigger** ticked. Nothing collides with it: things
 pass straight through, and the engine reports the overlap instead.
 
 - `OnTriggerEnter` runs on the first frame of overlap, `OnTrigger` **every frame** of overlap
@@ -239,7 +259,7 @@ pass straight through, and the engine reports the overlap instead.
 - A trigger does **not** need a Rigidbody. A static trigger volume is the usual setup.
 - Two overlapping triggers call each other too.
 - A pair involving a trigger only ever calls the `OnTrigger*` callbacks, never `OnCollision*`.
-- Only Sphere colliders are checked. The trigger's entity must be inside a sector.
+- Only Sphere and Capsule colliders are checked. The trigger's entity must be inside a sector.
 - They fire at the end of the frame, just after the collision callbacks.
 
 ```lua
@@ -274,7 +294,7 @@ function OnSectorChange(sector) end
 
 | Parameter | Type | |
 |---|---|---|
-| `sector` | [`Sector`](Sector.md) or `nil` | The sector the entity is in now, or `nil` if it left the map. |
+| `sector` | [`Sector`](Sector) or `nil` | The sector the entity is in now, or `nil` if it left the map. |
 
 Called on entity scripts when their entity ends up in a different sector.
 
@@ -282,7 +302,7 @@ Called on entity scripts when their entity ends up in a different sector.
   `OnEntityExit` / `OnEntityEnter`.
 - The sector the entity starts the level in does not count as a change.
 - Which sector an entity is "in" works exactly like `entity:GetSector()`: only the `(x, z)`
-  position matters, and the innermost sector wins. See [Sector](Sector.md#occupancy).
+  position matters, and the innermost sector wins. See [Sector](Sector#occupancy).
 
 ```lua
 -- Scripts/Footsteps.lua: change footstep sound by floor type.
@@ -299,6 +319,32 @@ end
 
 ---
 
+## OnLevelLoaded
+
+```lua
+function OnLevelLoaded() end
+```
+
+Called on entity scripts whose entity went on into a new level with `Game.LoadLevel` or a Load
+Level dispatch: entities with **Persist Between Levels** ticked, and the entities of a UI layout
+the new level shows too.
+
+- Their scripts keep running through the switch: their variables, `Global` and pending `Invoke`s
+  stay, and `Start` doesn't run again.
+- It runs after the new level's own scripts have run `Start`, and only while the script is
+  active.
+- References the script holds to things of the old level that didn't come along (entities,
+  components, walls, sectors) stop working: `isValid` is `false`, and using one logs a warning.
+
+```lua
+-- Scripts/Player.lua: say which level we arrived in.
+function OnLevelLoaded()
+    Debug.Print("Arrived in " .. Game.levelName)
+end
+```
+
+---
+
 ## OnEntityEnter / OnEntityExit
 
 ```lua
@@ -308,7 +354,7 @@ function OnEntityExit(entity) end
 
 | Parameter | Type | |
 |---|---|---|
-| `entity` | [`Entity`](Entity.md) | The entity that came in or went out. |
+| `entity` | [`Entity`](Entity) | The entity that came in or went out. |
 
 Called on sector scripts when an entity crosses into or out of their sector.
 
@@ -338,6 +384,110 @@ end
 
 ---
 
+## OnClick / OnRelease / OnHoverEnter / OnHoverExit
+
+```lua
+function OnClick() end
+function OnRelease() end
+function OnHoverEnter() end
+function OnHoverExit() end
+```
+
+Called on the scripts of a UI entity with a [UI Button](UIButton).
+
+- `OnClick` fires when the left mouse button goes down on the button. `OnRelease` fires when it
+  is let go after that, wherever the cursor is by then.
+- `OnHoverEnter` / `OnHoverExit` fire when the cursor comes onto or leaves the button. Only the
+  topmost button under the cursor counts as hovered.
+- Only while the cursor is unlocked and visible, and the button is **Interactable**. When the
+  cursor gets locked or hidden, or the button stops being interactable, its hover and press are
+  dropped without `OnHoverExit` or `OnRelease`.
+- They work while the game is paused (`GameTime.timeScale` 0).
+- They run before the button's own [events](UIButton#events) of the same kind.
+
+```lua
+-- Scripts/UI/MenuButton.lua (UI entity with a Button and a Text)
+public string levelName = "E1M1"
+
+function OnHoverEnter() entity.uiText.color = Vector4(1, 0.8, 0.2, 1) end
+function OnHoverExit() entity.uiText.color = Vector4(1, 1, 1, 1) end
+
+function OnClick()
+    Game.LoadLevel(levelName)
+end
+```
+
+---
+
+## OnPathfinderArrived
+
+```lua
+function OnPathfinderArrived() end
+```
+
+Called when this entity's [Pathfinder](Pathfinder) gets to its destination: close enough to
+it, or within **Range** for a ranged entity.
+
+- It fires once each time it arrives, not every frame it stays there. `pathfinder.hasArrived`
+  stays `true` meanwhile.
+- Following an entity that walks away, the Pathfinder sets off again, and catching up calls
+  `OnPathfinderArrived` again.
+- `SetDestination` and `SetTarget` to a different place count as a new trip: arriving fires it
+  again. Sending the place it is already heading for changes nothing, so doing it from this
+  callback doesn't loop.
+- It doesn't fire when the Pathfinder stops because its target was destroyed.
+
+```lua
+-- Walk back and forth between two points.
+public Vector3 a = Vector3(0, 0, 0)
+public Vector3 b = Vector3(128, 0, 0)
+
+local goingToB = true
+
+function Start()
+    entity.pathfinder:SetDestination(b)
+end
+
+function OnPathfinderArrived()
+    goingToB = not goingToB
+    entity.pathfinder:SetDestination(goingToB and b or a)
+end
+```
+
+---
+
+
+## Other Pathfinder callbacks
+
+```lua
+function OnPathfinderBlocked() end
+function OnPathfinderStuck() end
+function OnPathfinderStartedMoving() end
+function OnPathfinderStoppedMoving() end
+```
+
+- **Blocked:** the direction it is walking in can't go on, at most once per chase step.
+- **Stuck:** it has made no progress for its **Stuck Time**, once until it moves again. Waiting at a
+  door that is opening doesn't count.
+- **Started / Stopped Moving:** it started or stopped walking, for any reason. This is where to swap
+  walk and idle flipbooks.
+
+## Monster AI callbacks
+
+```lua
+function OnTargetSpotted(target) end
+function OnTargetLost() end
+function OnMeleeReady(target) end
+function OnMissileReady(target) end
+function OnPain(attacker) end
+function OnActive() end
+function OnDeath(attacker) end
+```
+
+Called by this entity's [Monster AI](Monster-AI). It decides, and these are where your attack and
+sounds go: the AI does no attacking itself. `attacker` is `nil` when `Hurt` was called with nobody.
+`OnDeath` also runs when a script or Set Field sets its health to 0, with `attacker` as `nil`.
+
 ## Flipbook frame events
 
 ```lua
@@ -349,15 +499,16 @@ function Footstep(frameName) end   -- any name you type into the frame
 | `frameName` | string | The name of the frame that was reached. |
 
 Unlike the callbacks above, the function's name is up to you: it's whatever you type into a
-frame's **Event function** box in the flipbook editor. When a [Flipbook](Flipbook.md) reaches that
+frame's **Event function** box in the flipbook editor. When a [Flipbook](Flipbook) reaches that
 frame, the function is called on every enabled script on the entity that defines it.
 
 - It fires each time playback reaches the frame, including every time a loop comes back to it,
   and for frames skipped over in a slow frame. `SetFrame` doesn't fire it.
-- The callback names in the table above can't be used as event functions.
+- The callback names in the table above, and other names the engine defines (`entity`, `Game`,
+  `Key`, ...), can't be used as event functions.
 - If no script on the entity defines it, a warning is logged once.
 
-See [Flipbook: Frame events](Flipbook.md#frame-events).
+See [Flipbook: Frame events](Flipbook#frame-events).
 
 ---
 
@@ -365,15 +516,17 @@ See [Flipbook: Frame events](Flipbook.md#frame-events).
 
 | # | Step | Callbacks |
 |---|---|---|
+| 0 | UI Buttons | `OnHoverExit`, `OnHoverEnter`, `OnClick`, `OnRelease` (only while the cursor is free). |
 | 1 | Scripts | For each script in turn: `OnEnable`/`Start` or `OnDisable` if its active state changed, then `Update`. Then all `FixedUpdate` steps. |
 | 2 | Sector movement | Floor/ceiling moves and light fades advance. |
-| 3 | Flipbooks | Every [Flipbook](Flipbook.md) advances and updates its sprite, then frame events fire. |
-| 4 | Player controller | WASD movement, jumping, mouse look. |
-| 5 | Physics | Gravity, velocity, collisions. |
-| 6 | Sector membership | Every moved entity is assigned to the sector it's in now. |
-| 7 | Sector events | `OnEntityExit`, `OnEntityEnter` (sector scripts), then `OnSectorChange` (entity scripts). |
-| 8 | Contact events | `OnCollisionExit`, `OnCollisionEnter`, `OnCollision`, then `OnTriggerExit`, `OnTriggerEnter`, `OnTrigger`. |
-| 9 | Destroys | Entities queued with `Destroy()` run `OnDestroy` and are removed. |
+| 3 | Flipbooks | Every [Flipbook](Flipbook) advances and updates its sprite, then frame events fire. |
+| 4 | Monster AI and Pathfinders | Every [Monster AI](Monster-AI) thinks and its callbacks fire. Then every [Pathfinder](Pathfinder) picks its direction and sets its entity moving, then its callbacks fire. |
+| 5 | Player controller | WASD movement, jumping, mouse look. |
+| 6 | Physics | Gravity, velocity, collisions. |
+| 7 | Sector membership | Every moved entity is assigned to the sector it's in now. |
+| 8 | Sector events | `OnEntityExit`, `OnEntityEnter` (sector scripts), then `OnSectorChange` (entity scripts). |
+| 9 | Contact events | `OnCollisionExit`, `OnCollisionEnter`, `OnCollision`, then `OnTriggerExit`, `OnTriggerEnter`, `OnTrigger`. |
+| 10 | Destroys | Entities queued with `Destroy()` run `OnDestroy` and are removed. |
 
 In step 1, entity scripts run before sector scripts. Something a script does in
 `Update` (moving an entity, starting a door) is already reflected in the events at the end of the

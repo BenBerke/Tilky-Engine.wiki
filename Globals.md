@@ -19,13 +19,13 @@ follow the player from one level to the next.
 
 ## Why it exists
 
-Every script attachment runs in its own space. A public variable in one script, such as
+Every script attachment runs in its own space. A global variable in one script, such as
 `health = 100`, belongs to that one attachment: other scripts don't see it, and two enemies with
 the same script each have their own `health`. That keeps scripts from stepping on each other, but
 it means you need somewhere shared for things the whole game cares about. That is `Global`.
 
 To reach **one particular** script's variables instead, use `entity:GetScript("Name")`. See
-[Script](Script.md#behaviour-references).
+[Script](Script#behaviour-references).
 
 ---
 
@@ -34,8 +34,8 @@ To reach **one particular** script's variables instead, use `entity:GetScript("N
 | When | What happens to `Global` |
 |---|---|
 | The game starts (**Play** in the editor, or launching the exported game) | It starts empty. |
-| The level changes ([`Game.LoadLevel`](Game.md#loadlevel)) | It keeps everything in it. |
-| The game stops (**Stop** in the editor, or quitting) | It is thrown away. Nothing is saved to disk. |
+| The level changes ([`Game.LoadLevel`](Game#loadlevel)) | It keeps everything in it. |
+| The game stops (**Stop** in the editor, or quitting) | It is thrown away. Nothing is saved to disk; use [`Saving`](Saving-and-Loading) for that. |
 
 Because it survives level changes, things you put in it for **one level** stay there in the next
 one too. Keep per-level state somewhere it can be told apart, or clear it when a level begins:
@@ -76,8 +76,7 @@ end
 
 ```lua
 -- Scripts/Keys/KeyPickup.lua (trigger)
----@field keyName string
-keyName = "red"
+public string keyName = "red"
 
 function OnTriggerEnter(other)
     if not other.hasPlayerController then return end
@@ -91,8 +90,7 @@ end
 
 ```lua
 -- Scripts/Keys/LockedDoor.lua (sector script on the door sector)
----@field keyName string
-keyName = "red"
+public string keyName = "red"
 
 function OnEntityEnter(e)
     if not e.hasPlayerController then return end
@@ -126,5 +124,5 @@ local d = Global.helpers.FlatDistance(player.transform.position, entity.transfor
 This file has its code at the top level rather than in `Start`, so the helpers already exist when
 every other script's `Start` runs: all scripts are loaded before any `Start`.
 
-For events between scripts and a fuller set of helpers, see [Script](Script.md#events-between-scripts)
-and [`docs/scripts/13_utilities.md`](../scripts/13_utilities.md).
+For events between scripts and a fuller set of helpers, see [Script](Script#events-between-scripts)
+and [Utilities](Utilities).

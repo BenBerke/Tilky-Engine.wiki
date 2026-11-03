@@ -166,7 +166,7 @@ end
 **Notes**
 
 - A moving platform *sector* would use the same idea with `sector:GetFloor(1).floorHeight` as the
-  value being eased. See [06_lifts_and_platforms.md](06_lifts_and_platforms.md).
+  value being eased. See [06_lifts_and_platforms.md](Lifts-and-Platforms).
 
 ---
 

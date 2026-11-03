@@ -245,6 +245,24 @@ end
 
 ## Floors
 
+### Make Door
+
+In the editor, every floor of the sector inspector has a **Make Door...** button. It asks for a
+**Lip** and a **Wait** (seconds), then turns that floor into a door you open with Use. It shuts
+the door (the floor's ceiling drops to its floor height) and adds:
+
+- A new event tag, `Door <sector name>` (`Door 2`, ... when taken; `Door #<id>` for an unnamed
+  sector), in Project Settings > **Event Tags**.
+- A **Receive Ray** event on **every** wall of the sector: Interact rays (the
+  [Player Controller](Player-Controller)'s Use key) from entities tagged **Player**.
+- A **Door** dispatch on the sector for that floor: the ceiling opens to the lowest neighbouring
+  ceiling minus the lip, waits, then closes. Using it while it closes reopens it. The dispatch
+  has an **Open Sound** and a **Close Sound** (empty at first), played from the sector when the
+  door starts opening or closing, with their **Gain** and **Pitch**.
+
+Everything it adds is an ordinary event and dispatch, editable afterwards, and the whole thing is
+one undo step (the new tag stays in the project).
+
 ### GetFloor
 
 ```lua
@@ -255,6 +273,44 @@ One floor/ceiling interval. `SectorFloor` has `floorHeight`, `ceilingHeight`, `f
 `ceilingColor`, `floorTexture` and `ceilingTexture` (all read/write), plus `index`, `isValid`,
 `ClearFloorTexture()` and `ClearCeilingTexture()`. Writing a height raises an error if the floor
 would reach its ceiling or overlap another interval.
+
+Reading `floorTexture` / `ceilingTexture` gives the frame showing right now; writing one replaces
+every frame with that one texture. The frame and scroll members are below.
+
+### Animated textures
+
+A floor and a ceiling each have an **Animation** (Loop, Ping-Pong or Once) and a list of **frames**,
+each with its own texture, duration, offset, scale, flip and offset per second, set in the sector
+inspector under each floor and ceiling. Color and slope stay one per floor or ceiling. They work
+exactly like a wall's; see [Wall: Animated textures](Wall#animated-textures) for the rules and
+the inspector layout.
+
+| Member | Type | Description |
+|---|---|---|
+| `floorAnimation`, `ceilingAnimation` | TextureAnimation | read/write. `TextureAnimation.Loop`, `PingPong` or `Once`. |
+| `floorScrollSpeed`, `ceilingScrollSpeed` | Vector2 | read/write. Offset / Sec, in map units. Reading gives the showing frame's, writing sets every frame's. |
+| `GetFloorFrames()`, `GetCeilingFrames()` | table | `{ {texture, duration, offset, scale, flipX, flipY, scrollSpeed}, ... }` |
+| `SetFloorFrames(frames)`, `SetCeilingFrames(frames)` | | Replaces the frames and starts from frame 1. Entries are tables with those keys (only `texture` required; a key left out keeps the old frame's value) or texture paths. A bad list raises an error and changes nothing. |
+| `AddFloorFrame(texture, duration?)`, `AddCeilingFrame(...)` | | Adds a frame at the end, placed like the last frame. Default duration `0.5`. |
+| `ClearFloorFrames()`, `ClearCeilingFrames()` | | Removes every frame. Same as `ClearFloorTexture()` / `ClearCeilingTexture()`. |
+| `RestartFloorAnimation()`, `RestartCeilingAnimation()` | | Back to frame 1. The scroll carries on. |
+
+Changes to a parent sector's floor reach its child sectors, like every other `SectorFloor` write.
+
+```lua
+-- Scripts/World/Lava.lua (sector script)
+-- Bubbling lava that slowly drifts.
+public Texture lava1 = nil
+public Texture lava2 = nil
+public Texture lava3 = nil
+
+function Start()
+    local floor = sector:GetFloor(1)
+    floor:SetFloorFrames({lava1, lava2, lava3})
+    floor.floorAnimation = TextureAnimation.PingPong
+    floor.floorScrollSpeed = Vector2(1, 0.5)
+end
+```
 
 ### GetFloorHeightAt 
 

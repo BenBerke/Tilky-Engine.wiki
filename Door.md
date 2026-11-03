@@ -5,7 +5,7 @@ floor at the normal floor height and a ceiling at (or just above) the floor, and
 these **sector scripts** to it.
 
 All of these scripts are built on one call, the sector's built-in ceiling mover
-([06_lifts_and_platforms.md](06_lifts_and_platforms.md) covers the whole family):
+([06_lifts_and_platforms.md](Lifts-and-Platforms) covers the whole family):
 
 ```lua
 sector:MoveCeilingToFloor(1, speed, openHeight)  -- open: ceiling heads to `openHeight` above the floor
@@ -90,7 +90,7 @@ end
 
 Press a key near the door to open or close it. Leave `requiredKey` empty for an unlocked door, or
 give it a name like `red` to lock it until a matching key pickup
-([11_pickups.md](11_pickups.md)) has been collected.
+([11_pickups.md](Pickups)) has been collected.
 
 ```lua
 -- Scripts/Doors/UseDoor.lua (sector script)
@@ -218,6 +218,6 @@ end
 - `Global` is shared by every script and starts empty each time the game starts, so channels always
   begin "off".
 - The switch and door never reference each other. Any script can flip a channel:
-  [17_level_flow.md](17_level_flow.md) uses one to open an exit once enough enemies are dead.
+  [17_level_flow.md](Level-Flow) uses one to open an exit once enough enemies are dead.
 - `Global.channels[channel] = not Global.channels[channel]` works even the first time, because
   a missing key is `nil` and `not nil` is `true`.

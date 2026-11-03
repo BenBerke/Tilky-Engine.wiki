@@ -20,7 +20,7 @@ When scripting starts, the engine writes an API description to `.luals/tilky_api
 folder (next to `project.tilky`, outside `Assets`). Open the project folder in an editor that uses
 the Lua language server (LuaLS) and it reads it for autocomplete and hover docs, using the
 `.luarc.json` the launcher puts in new projects (see
-[Getting Started](../wiki/GettingStarted.md#13-working-in-an-external-editor)). It
+[Getting Started](Getting-Started-with-Scripting#13-working-in-an-external-editor)). It
 covers the bindings that have documentation registered, so some newer members may be missing from
 it.
 
@@ -161,7 +161,7 @@ end
 - Prefer checking `isValid` (Entities, sectors, walls, floors, behaviours) or `nil`
   (components, public-field references) over wrapping everything in `pcall`.
 - Use `pcall` around *writes that can legitimately fail*, like sector heights, and stop the script
-  (or set a `broken` flag) when one does. The door scripts in [05_doors.md](05_doors.md) show the
+  (or set a `broken` flag) when one does. The door scripts in [05_doors.md](Door) show the
   pattern.
 - `assert(condition, "message")` raises an error if the condition is false. That's a good way to
   say "this script can't work without X" in `Start`.

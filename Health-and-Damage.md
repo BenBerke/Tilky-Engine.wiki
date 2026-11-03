@@ -37,9 +37,9 @@ local function Die()
     dead = true
     Debug.Print(entity.name .. " died")
 
-    -- Tell the listener script about it, if it has an OnDeath function.
-    if deathListener ~= nil and deathListener.isValid and type(deathListener.OnDeath) == "function" then
-        deathListener:OnDeath(entity)
+    -- Tell the listener script about it, if it has an OnEnemyDied function.
+    if deathListener ~= nil and deathListener.isValid and type(deathListener.OnEnemyDied) == "function" then
+        deathListener:OnEnemyDied(entity)
     end
 
     if destroyOnDeath then
@@ -100,7 +100,7 @@ end
 - `currentHealth` is a public field, so it can be set per-instance in the inspector, and other
   scripts can read it directly (`health.currentHealth`).
 - `deathListener` is the hook for reacting to a death. See the kill counter in
-  [17_level_flow.md](17_level_flow.md).
+  [17_level_flow.md](Level-Flow).
 
 ---
 
@@ -109,7 +109,7 @@ end
 **Attach to:** a sector.
 
 Every `interval` seconds, hurts everything inside the sector that has a `Health` script. Pair it
-with `RisingFloor` from [06_lifts_and_platforms.md](06_lifts_and_platforms.md) for a flood that
+with `RisingFloor` from [06_lifts_and_platforms.md](Lifts-and-Platforms) for a flood that
 hurts.
 
 ```lua

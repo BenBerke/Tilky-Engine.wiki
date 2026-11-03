@@ -6,19 +6,19 @@ A Text component draws text on the HUD: scores, ammo counts, messages, timers.
 
 ## How it works
 
-- The text starts at the **top-left** corner of the entity's [UI Transform](UITransform.md)
+- The text starts at the **top-left** corner of the entity's [UI Transform](UI-Transform)
   rectangle, inset from the left and top edges (8 pixels at the
   [UI Reference Height](#size-and-the-ui-reference-height)).
 - It is drawn in its **Color** (white by default), in its **Font** (the engine's default font,
   Noto Sans, when none is set) at its **Font Size**.
-- **Color** is RGBA, each channel `0..1`, like a [Sprite](Sprite.md)'s. Unlike sprites and UI
+- **Color** is RGBA, each channel `0..1`, like a [Sprite](Sprite)'s. Unlike sprites and UI
   images, text really is blended: an alpha of `0.5` makes it half see-through, and `0` hides it.
   Sector light never affects it.
 - The UI Transform's size is only used to find that corner: text isn't scaled to fit, isn't wrapped
   and isn't clipped. Long text runs past the rectangle.
 - A new line (`\n`, or Enter in the inspector) starts a new line of text, one line height below.
 - The UI Transform's `rotation` doesn't turn text.
-- Text is drawn after every [Image](UISprite.md), so it always appears on top.
+- Text is drawn after every [Image](UISprite), so it always appears on top.
 
 Because only the top-left corner matters, the easiest way to place text is with the **pivot** at
 `0, 0` and the anchor where you want the text to start. Centring text isn't automatic: the width of
@@ -192,4 +192,4 @@ function Update()
 end
 ```
 
-More HUD scripts are in [`docs/scripts/14_ui.md`](../scripts/14_ui.md).
+More HUD scripts are in [UI](UI).

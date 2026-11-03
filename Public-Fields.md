@@ -27,14 +27,14 @@ public <type> <name> = <default>
 | `string` | string | `"hello"` |
 | `Vector2` / `Vector3` / `Vector4` | vector | `Vector3(0, 1, 0)` |
 | `enum(A, B, C)` | integer, the option's position starting at `0` | one of the options, e.g. `B` |
-| `Key` | a [`Key`](../wiki/Input.md#keys) value | `Key.E` |
+| `Key` | a [`Key`](Input#keys) value | `Key.E` |
 | `Entity` | `Entity` (or `nil` if unassigned) | `nil` |
 | `Behaviour` | another script on some Entity (or `nil`) | `nil` |
 | `Wall` | `Wall` (or `nil` if unassigned) | `nil` |
 | `Sector` | `Sector` (or `nil` if unassigned) | `nil` |
 | `Transform`, `Sprite`, `Model`, `Flipbook`, `AudioSource`, `PlayerController`, `Camera`, `Collider`, `Rigidbody` | that component (or `nil`) | `nil` |
 | `Asset` / `Texture` | the asset's path as a string | `nil` |
-| `FlipbookAsset` | a `.fpk` flipbook's path as a string, for [`flipbook:Play`](../wiki/Flipbook.md#scripting) | `nil` |
+| `FlipbookAsset` | a `.fpk` flipbook's path as a string, for [`flipbook:Play`](Flipbook#scripting) | `nil` |
 
 Array types (`number[]`) are not supported yet.
 
@@ -102,8 +102,9 @@ end
   isn't accepted. To pick a second or third one, use the dropdown.
 - A `Behaviour` field lets one script read and write another script's variables. See
   [Using another script's variables](#using-another-scripts-variables) below.
-- Sector scripts can't declare fields named `sector` or `entity`. Those names are reserved
-  for the built-in globals.
+- A field can't use a name the engine already defines for scripts: a callback (`Start`,
+  `OnTriggerEnter`, ...), a built-in global (`entity`, `sector`, `Global`) or an engine type or
+  table (`Entity`, `Game`, `Input`, `Key`, ...). It would hide the engine's version inside the script.
 - Enum defaults are written as a number (`mode = 1`), and the option's position in the annotation
   decides its number, so keep that order stable once levels use it.
 
@@ -213,7 +214,7 @@ dropdown.
   `Behaviour` field instead when you need a specific one.
 - `entity:GetScripts()` returns every script on the Entity. It's useful when you don't know the
   script's name, e.g. to call `Interact` on whatever script defines it. See
-  [09 - Interaction](09_interaction.md).
+  [09 - Interaction](Interactions).
 - Looking the script up once in `Start` and keeping it in a `local` is cheaper than calling
   `GetScript` every frame. The `isValid` check in `Update` covers the Entity being destroyed later.
-- More examples: [10 - Health and Damage](10_health_and_damage.md).
+- More examples: [10 - Health and Damage](Health-and-Damage).

@@ -98,7 +98,7 @@ variable (`local p = a.b.position; p.y = ...`) always changes the copy.
 ## More vector maths
 
 Dot and cross products, distances, angles, rotation, reflection, `MoveTowards`, `Lerp` and more
-are in [`mathT`](mathT.md#vector2):
+are in [`mathT`](mathT#vector2):
 
 ```lua
 local d = mathT.Vector3Distance(a, b)

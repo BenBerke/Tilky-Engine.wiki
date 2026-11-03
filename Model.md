@@ -3,7 +3,7 @@
 **Inspector name:** Model · **Lua:** `entity.model` · **Public field type:** `Model`
 
 A Model draws a 3D mesh at the entity's position: crates, furniture, weapons on a table, a statue.
-Unlike a [Sprite](Sprite.md), it's real 3D geometry that looks right from every angle.
+Unlike a [Sprite](Sprite), it's real 3D geometry that looks right from every angle.
 
 ## How it works
 
@@ -34,7 +34,7 @@ modelling tool:
 - it is shrunk or grown so its **longest side is exactly 1 unit**, keeping its proportions;
 - it is moved so its **bottom centre** sits at the origin.
 
-Then it is drawn from its [Transform](Transform.md):
+Then it is drawn from its [Transform](Transform):
 
 - The bottom centre sits at the Transform **position**, the feet, so models stand on the floor
   without any adjustment.
@@ -45,14 +45,21 @@ Then it is drawn from its [Transform](Transform.md):
 
 The units a model was authored in don't matter. Only the Transform scale decides how big it is.
 
+### Several on one entity
+
+An entity can have several Models, all drawn. Each sits at the Transform position plus its
+`offset` (turned with the entity's rotation), with the Transform's rotation and scale.
+`entity.model` is the first one; `entity:GetComponents(Component.Model)` lists them all. See
+[Several components of one type](Entity#several-components-of-one-type).
+
 ### Lighting
 
-The model's own colours and textures are shaded by the [sector](Sector.md#light)'s light: each
+The model's own colours and textures are shaded by the [sector](Sector#light)'s light: each
 channel is multiplied by `light / 255`. Pixels whose texture alpha is below 0.1 are cut out.
 
 ### Collision
 
-A Model has **no** collision of its own. To make a model solid, add a [Collider](Collider.md)
+A Model has **no** collision of its own. To make a model solid, add a [Collider](Collider)
 roughly the size of the model.
 
 ## In the editor
@@ -60,6 +67,7 @@ roughly the size of the model.
 | Field | Lua | Notes |
 |---|---|---|
 | **Model File** | `fileName` | Path relative to `Assets`, with extension. Drag a model from the Asset Browser. |
+| **Offset** | `offset` | Position relative to the Transform. See [Several on one entity](#several-on-one-entity). |
 | **Textures & Files** | | What the model depends on. |
 | **Rescan Dependencies** | | Looks for missing files again. |
 
@@ -69,12 +77,13 @@ roughly the size of the model.
 |---|---|---|---|
 | `isValid` | boolean | read-only | `false` if the entity or its Model is gone. |
 | `fileName` | string | read/write | Model path, e.g. `"Models/crate.glb"`. Empty draws nothing. |
+| `offset` | Vector3 | read/write | Position relative to the Transform, turned with its rotation. See [Several on one entity](#several-on-one-entity). |
 
 | Method | Description |
 |---|---|
-| `clearFileName()` | Empties `fileName`, so nothing is drawn. |
+| `ClearFileName()` | Empties `fileName`, so nothing is drawn. |
 
-Everything else about how a model looks is set through its [Transform](Transform.md).
+Everything else about how a model looks is set through its [Transform](Transform).
 
 ## Examples
 
@@ -82,8 +91,7 @@ Everything else about how a model looks is set through its [Transform](Transform
 
 ```lua
 -- Scripts/Models/Spin.lua
----@field degreesPerSecond number @ Spin Speed
-degreesPerSecond = 120
+public number degreesPerSecond = 120
 
 local angle = 0
 
@@ -99,11 +107,8 @@ end
 ```lua
 -- Scripts/Models/Breakable.lua
 -- Swap to a broken model after enough hits: crate:GetScript("Breakable"):Hit()
----@field brokenModel string @ Broken Model
-brokenModel = "Models/crate_broken.glb"
-
----@field hitsToBreak int @ Hits To Break
-hitsToBreak = 3
+public string brokenModel = "Models/crate_broken.glb"
+public int hitsToBreak = 3
 
 local hits = 0
 
@@ -120,8 +125,7 @@ end
 
 ```lua
 -- Scripts/Models/PopIn.lua
----@field duration number @ Seconds
-duration = 0.4
+public number duration = 0.4
 
 local finalScale
 local t = 0

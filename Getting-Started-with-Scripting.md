@@ -1,43 +1,48 @@
 # Getting Started with Scripting
 
-This guide takes you from nothing to a working script. Follow it in order the first time, because each step builds on the one before.
+This guide takes you from nothing to a working script, then builds up the ideas you'll use in
+every script after that. Follow it in order the first time. Each step builds on the one before.
 
-You don't need to know Lua already. Everything you need is explained as it comes up.
-
----
-
-## 1. What is a script?
-
-A script is a text file ending in `.lua`. You keep it anywhere inside your project's `Assets` folder. On its own, it does nothing. It only runs once you **attach** it to something:
-
-- **An entity.** An entity is any object in your level. You attach a script to it with the **Custom Script** component. Most scripts work this way.
-- **A sector.** A sector is a room. You attach a script in the **Scripts** section of the sector inspector. Use these for rooms that do things, like doors, lifts, traps and flickering lights.
-
-Your script doesn't run all the time. Instead, the engine runs particular functions in your script when something happens. These are called **callback functions**. For example:
-
-- `Start` runs once when the level begins.
-- `Update` runs every frame (every time the screen redraws).
-- `OnCollisionEnter` runs when the entity bumps into something.
-
-You only write the functions you need. Leave out the rest. See [Callback Functions](CallbackFunctions.md) for the full list.
-
-If you attach the same script to two entities, each one gets its own separate variables. Two enemies using `Enemy.lua` each have their own `health`.
+You don't need to know Lua already. The language basics used here are explained as they come up.
 
 ---
 
-## 2. Set up a level you can play
+## 1. What a script is
 
-Scripts only run while the game is playing, and the game can only play if the level has a **camera**. The easiest way to get one is to make a player:
+A script is a `.lua` file anywhere in your project's `Assets` folder. On its own it does nothing.
+It runs once you **attach** it to something:
 
-1. Draw at least one sector, so there is a floor to stand on.
-2. Switch to **Entity Mode** (press `Q` to cycle through modes). Point at the map and press `E` to create an entity. Name it `Player`.
-3. Add these components: **Transform**, **Rigidbody**, **Collider** (Sphere), **Camera** and **Player Controller**.
+- **An entity**, through the entity's **Custom Script** component. Most scripts are these.
+- **A sector**, through the **Scripts** section of the sector inspector. Use these for rooms that do
+  things: doors, lifts, traps, flickering lights.
+
+The engine never calls your script at random. It calls specific **callback functions** at specific
+moments: `Start` when the level begins, `Update` every frame, `OnCollisionEnter` when something
+bumps into the entity, and so on. You write the functions you care about and leave out the rest.
+[Callback Functions](Callback-Functions) has the full list.
+
+Each attachment gets its own copy of the script's variables. Two enemies running the same
+`Enemy.lua` each have their own `health`.
+
+---
+
+## 2. Before you start: a level that can play
+
+Scripts only run while the game is playing, and the game only plays if the level has a
+**camera**. The quickest setup is a player:
+
+1. Draw at least one sector so there is floor to stand on.
+2. Switch to **Entity Mode** (`Q` cycles modes), point at the map and press `E` to create an
+   entity there. Name it `Player`.
+3. Add these components: **Transform**, **Rigidbody**, **Collider** (Capsule), **Camera** and
+   **Player Controller**.
 4. In the Player Controller, tick **Is Active**.
-5. Move the entity so it is inside the sector.
+5. Move the entity so it stands inside the sector.
 
-Press **Save & Play**. You should be able to walk with WASD and look around with the mouse. If the level doesn't start, check the log. The most common reason is a missing camera.
+Press **Save & Play**. You should be able to walk around with WASD and look with the mouse. If the
+level doesn't start, the log will say why. The usual reason is a missing camera.
 
-To learn more, see [Player Controller](PlayerController.md) and [Camera](Camera.md).
+See [Player Controller](Player-Controller) and [Camera](Camera) for what each of those does.
 
 ---
 
@@ -45,11 +50,11 @@ To learn more, see [Player Controller](PlayerController.md) and [Camera](Camera.
 
 ### Create the file
 
-1. Open the **Asset Browser** and right-click.
-2. Choose **Create File > Script (.lua)**.
-3. Name it `Hello`.
+1. Open the **Asset Browser** and go into `Scripts`. Make a sub-folder if you like; they are fine.
+2. Right-click, then choose **Create File > Script (.lua)**. Call it `Hello`.
 
-The new file comes with some example code. Delete it all and paste this in:
+The new file already contains a template with a couple of example fields and empty `Start`,
+`Update` and `FixedUpdate` functions. Replace everything in it with this:
 
 ```lua
 function Start()
@@ -57,30 +62,30 @@ function Start()
 end
 ```
 
-What this does:
-
-- `function Start() ... end` makes a function called `Start`. The engine runs it once when the level begins.
-- `entity` is the object your script is attached to. Every script gets this automatically.
-- `..` joins two pieces of text together.
-- `Debug.Print` writes a message to the in-game console.
+- `function Start() ... end` defines the callback the engine runs once, when the level starts.
+- `entity` is a variable every entity script gets automatically. It is the entity the script is
+  attached to.
+- `..` joins two strings in Lua.
+- `Debug.Print` writes to the in-game console.
 
 ### Attach it
 
-1. Select the `Player` entity by right clicking on it in Entity mode.
-2. Click **Add Component > Custom Script**.
-3. Drag `Hello.lua` from the Asset Browser onto the **File Name** box.
+1. Select the `Player` entity.
+2. **Add Component > Custom Script**.
+3. Drag `Hello.lua` from the Asset Browser onto the **File Name** field.
 
 Press **Save & Play**. The console shows `Hello from Player`.
 
-> **If something goes wrong:** If your script has a typing mistake (a syntax error), the inspector shows it under the File Name box before you even press play. Errors that happen while the game runs show up in red in the console. The game keeps going after an error. Only the function that failed stops.
+> If the script has a syntax error, the inspector shows it under the File Name field before you
+> even press play. Errors while the game is running are printed in red in the console. A script
+> that errors keeps running; only the function that failed is cut short.
 
 ---
 
 ## 4. Doing something every frame
 
-`Update` runs once every frame. Let's use it to make something spin.
-
-Create a new entity with a **Transform** and a **Sprite** (so you can see it), then attach this script:
+`Update` runs once per frame. Let's make an entity spin. Create a new entity with a
+**Transform** and a **Sprite** (so you can see it), then attach this script:
 
 ```lua
 -- Scripts/Spin.lua
@@ -92,20 +97,23 @@ function Update()
 end
 ```
 
-What this does:
-
-- `local angle = 0` makes a variable (a named box that holds a value). Because it sits outside the function, it remembers its value from frame to frame.
-- `GameTime.deltaTime` is how many seconds the last frame took. Multiplying by it makes things move at the same speed on every computer. Here, `90 * GameTime.deltaTime` means "90 degrees per **second**" instead of "90 degrees per frame". Use this for anything that changes over time.
-- `mathT` is the engine's maths toolbox. It has `Sin`, `Cos`, `Lerp`, `Clamp`, random numbers and more. Lua's built-in `math` also works.
-- `entity.transform.rotation` is the direction the entity faces. `QuaternionFromEuler(0, angle, 0)` turns it by `angle` degrees around the up-and-down axis. This is the same as **Rotation Y** in the inspector.
-
-A normal sprite always faces the camera, so you won't see it spin. You'll see the turn on 4-direction sprites, 8-direction sprites and models.
+- `local angle = 0` is a variable that belongs to this script instance. It keeps its value
+  between frames because it is declared outside the function.
+- `GameTime.deltaTime` is how many seconds the last frame took. Multiplying by it turns "90 per
+  frame" into "90 per **second**", so the speed is the same on a fast or a slow computer. Do this
+  for **everything** that changes over time.
+- `mathT` is the engine's maths table: `Sin`, `Cos`, `Lerp`, `Clamp`, random numbers, rotations
+  and more. Lua's own `math` table also works.
+- `transform.rotation` is the way the entity faces. `QuaternionFromEuler(0, angle, 0)` turns it
+  `angle` degrees around the vertical axis, like **Rotation Y** in the inspector. A normal sprite
+  always faces the camera, so you see the turn on 4- and 8-direction sprites and on models.
 
 ---
 
-## 5. Settings you can change in the inspector
+## 5. Settings you can change in the inspector (public fields)
 
-In the spin script, the speed `90` is written inside the code. To change it, you have to edit the script. A **public field** fixes this by putting the setting in the inspector, so you can change it without touching the code. Each entity can even have its own value.
+Hard-coding `90` means editing the script to change the speed. A **public field** puts it in the
+inspector instead, so each entity can have its own value:
 
 ```lua
 -- Scripts/Spin.lua
@@ -121,66 +129,71 @@ end
 
 The rules:
 
-- Write the field at the top of the file like this: `public <type> <name> = <default>`. The inspector label comes from the name. `degreesPerSecond` shows up as "Degrees Per Second".
-- The default must be a simple value, like `90`, `"text"`, `true`, `Vector3(0, 1, 0)` or `nil`. (`nil` means "nothing".)
-- The value you set in the inspector is applied **after** the top of the file has run. So only use the field **inside functions** like `Start` and `Update`.
+- A field is declared at the top level as `public <type> <name> = <default>`. The inspector
+  label comes from the name (`degreesPerSecond` shows as "Degrees Per Second").
+- The default must be a plain value: `90`, `"text"`, `true`, `Vector3(0, 1, 0)` or `nil`. The
+  editor reads it without running your script.
+- The value set in the inspector is applied **after** the top of the file runs. So use the field
+  inside functions (like `Start` and `Update`), not at the top level.
 
-Fields can also point at things in your level, such as another entity, a sector, a wall, a component or another script:
+Fields can also point at things in the level: another entity, a sector, a wall, a component or
+another script.
 
 ```lua
 public Entity target = nil
 public Sector door = nil
 ```
 
-In the inspector, these become slots where you pick an object. If a slot is empty, or the object was deleted, the value is `nil`. Always check before using it:
+In the inspector these become slots you fill by picking an object. If a slot is left empty, or the
+object gets deleted, the value is `nil`, so check before using it:
 
 ```lua
 function Update()
     if target == nil or not target.isValid then return end
-    -- safe to use target here
+    -- ...
 end
 ```
 
-The full list of field types is in [Script](Script.md).
+Every supported type is listed in [Script](Script#public-fields).
 
 ---
 
 ## 6. Reading and changing components
 
-Components are the parts that make up an entity, like Transform or Rigidbody. You get them from `entity`:
+An entity's components are properties on `entity`:
 
 ```lua
-local transform = entity.transform      -- nil if the entity has no Transform
-local body = entity.rigidbody           -- nil if the entity has no Rigidbody
+local transform = entity.transform      -- nil if it has no Transform
+local body = entity.rigidbody           -- nil if it has no Rigidbody
 ```
 
-Each component page lists what you can read and change.
-
-You can change one part of a position at a time:
+Each component page lists what you can read and write. Vector properties can be changed one
+component at a time:
 
 ```lua
-entity.transform.position.y = 50        -- moves the entity up
+entity.transform.position.y = 50        -- moves the entity
 ```
 
-But be careful. If you save a position in a variable, you get a **copy**. Changing the copy does not move the entity:
+But a vector you store in a variable is your own **copy**:
 
 ```lua
 local start = entity.transform.position
-start.y = 50                            -- only changes the copy. The entity stays put.
-entity.transform.position = start       -- now the entity moves
+start.y = 50                            -- only changes `start`, the entity stays put
+entity.transform.position = start       -- now it moves
 
--- Or do it in one line with maths:
+-- or, with vector maths:
 entity.transform.position = entity.transform.position + Vector3(0, 10, 0)
 ```
 
 ---
 
-## 7. Reading the keyboard and mouse
+## 7. Input
 
-`Input` tells you what the player is pressing. Keys come from the `Key` list, like `Key.E`, `Key.Space`, `Key.LShift` and `Key.Up`. Type `Key.` in the editor and it will show you all of them.
+`Input` reads the keyboard and mouse. Keys come from the `Key` table, like `Key.E`, `Key.Space`,
+`Key.LShift` and `Key.Up`. Type `Key.` and the editor lists them all.
 
 ```lua
--- Scripts/Jumper.lua (needs an entity with a Rigidbody)
+-- Scripts/Jumper.lua (entity with a Rigidbody)
 public number jumpSpeed = 120
 
 function Update()
@@ -194,37 +207,36 @@ function Update()
 end
 ```
 
-The three key checks:
-
-- `GetKeyDown` is true only on the frame the key is first pressed.
-- `GetKey` is true for as long as the key is held.
-- `GetKeyUp` is true only on the frame the key is let go.
-
-Mouse buttons work the same way, for example `Input.GetMouseButtonDown(Input.MouseLeft)`.
+- `GetKeyDown` is true only on the frame the key goes down, `GetKey` while it is held, and
+  `GetKeyUp` on the frame it is released.
+- `Input.GetMouseButtonDown(Input.MouseLeft)` works the same way for mouse buttons.
 
 ---
 
-## 8. Reacting to things that happen
+## 8. Reacting to the world
 
-Instead of checking every frame whether something happened, you can let the engine tell you. These callback functions work in entity scripts:
+Instead of checking every frame whether something happened, let the engine tell you. These
+callbacks run on entity scripts:
 
 ```lua
 -- Scripts/Landmine.lua
--- Needs an entity with a Transform and a Collider with "Is Trigger" ticked.
+-- Entity with a Transform and a Collider with Is Trigger ticked.
 function OnTriggerEnter(other)
     Debug.Print(other.name .. " stepped on a mine!")
     entity:Destroy()
 end
 ```
 
-- `OnTriggerEnter(other)` runs when something walks into this entity's trigger. `other` is the thing that walked in.
-- `OnCollisionEnter(other)` is the same, but for solid objects bumping into each other.
+- `OnTriggerEnter(other)` runs when another collider starts overlapping this entity's trigger.
+  `other` is the entity that came in.
+- `OnCollisionEnter(other)` is the same for solid colliders that bump into each other.
 - `OnSectorChange(sector)` runs when this entity walks into a different room.
 
-Sector scripts have two callbacks of their own, `OnEntityEnter(entity)` and `OnEntityExit(entity)`. They run when anything enters or leaves the room:
+Sector scripts get `OnEntityEnter(entity)` and `OnEntityExit(entity)` for anything entering or
+leaving the room:
 
 ```lua
--- Scripts/Alarm.lua (a sector script)
+-- Scripts/Alarm.lua (sector script)
 function OnEntityEnter(e)
     if e.hasPlayerController then sector:FadeLight(Vector3(255, 40, 40), 0.3) end
 end
@@ -234,27 +246,33 @@ function OnEntityExit(e)
 end
 ```
 
-In a sector script, `sector` is the room the script is attached to.
+Inside a sector script, `sector` is the sector it is attached to.
 
 ---
 
-## 9. Finding other things in your level
+## 9. Finding other things
 
-Sometimes your script needs something that isn't its own entity. Here are the ways to find it, from best to worst:
+A script often needs something that isn't its own entity. The options, best first:
 
-1. **A public field**, like `public Sector door`. You pick the object in the inspector, so it won't break if something gets renamed.
-2. **A callback argument**, like `other` in `OnTriggerEnter`.
-3. **Tags.** Give entities a tag in the editor, then use `Game.FindEntitiesWithTag("enemy")` or `entity:HasTag("enemy")`.
-4. **Names.** `Game.FindEntity("Player")` gives you the first entity with exactly that name, or `nil` if there isn't one.
-5. **Raycasts.** A raycast shoots an invisible line and tells you what it hits first. Use `Game.Raycast(origin, direction, length, ignoredEntityID, requireCollider)`. Or use `entity.camera:Raycast()` to shoot a line from the middle of the screen.
+1. **A public field** (`public Sector door`). You pick it in the inspector, so it can't break
+   if something gets renamed.
+2. **Callback arguments**, like `other` in `OnTriggerEnter`.
+3. **Tags.** Give entities a tag in the editor, then use
+   `Game.FindEntitiesWithTag("enemy")` or `entity:HasTag("enemy")`.
+4. **Names.** `Game.FindEntity("Player")` returns the first entity with that exact name, or `nil`.
+5. **Raycasts.** `Game.Raycast(origin, direction, length, ignoredEntityID, requireCollider)`
+   returns what a line hits first. `entity.camera:Raycast()` does the same through the middle of
+   the screen.
 
-The `Game.Find...` functions search the whole level, so they are slow. Call them once in `Start` and save the result. Don't call them every frame.
+`Game.Find...` searches every entity in the level. Call it once in `Start` and keep the result,
+not every frame.
 
 ---
 
 ## 10. Talking to other scripts
 
-`entity:GetScript("Health")` gives you the `Health` script on that entity. You can read and change its variables, and call its functions using a colon (`:`).
+`entity:GetScript("Health")` returns the `Health` script attached to that entity. You can read
+and write its variables, and call its functions with a colon:
 
 ```lua
 -- Scripts/Health.lua
@@ -266,7 +284,7 @@ function Start()
     health = maxHealth
 end
 
--- Other scripts call this like: target:GetScript("Health"):TakeDamage(10)
+-- Called from other scripts as target:GetScript("Health"):TakeDamage(10).
 -- `public function` lets other scripts call it with a colon.
 public function TakeDamage(amount)
     health = health - amount
@@ -275,7 +293,7 @@ end
 ```
 
 ```lua
--- Scripts/Spikes.lua (a trigger)
+-- Scripts/Spikes.lua (trigger)
 public number damage = 25
 
 function OnTriggerEnter(other)
@@ -284,20 +302,22 @@ function OnTriggerEnter(other)
 end
 ```
 
-Things to know:
-
-- `GetScript` never gives back `nil`. If it can't find the script, `isValid` is `false`. Always check `isValid` before using the result.
-- To let other scripts see a variable, **don't** put `local` in front of it. Like `health` above.
-- To share information across the whole game, such as a score or collected keys, use the [`[Global](https://claude.ai/chat/Global.md)`](Global.md) table: `Global.score = (Global.score or 0) + 1`. Every script can see it, it keeps its contents when the level changes, and it starts empty each time the game starts.
+- `GetScript` never returns `nil`. If nothing matches, it returns a handle whose `isValid` is
+  `false`, so check that.
+- Variables you want other scripts to see must be **global** in the script (no `local`), like
+  `health` above.
+- For state the whole game shares (a score, collected keys), use the [`Global`](Globals) table:
+  `Global.score = (Global.score or 0) + 1`. It is shared by every script, keeps its contents when
+  the level changes, and starts empty each time the game starts.
 
 ---
 
-## 11. Waiting and timers
+## 11. Timers without coroutines
 
-There is no `wait()` in this engine, and no coroutines. Instead, count the time yourself:
+There is no `wait()` or coroutine library. Count time yourself:
 
 ```lua
--- Scripts/Blinker.lua (needs an entity with a Sprite)
+-- Scripts/Blinker.lua (entity with a Sprite)
 public number interval = 0.5
 
 local timer = 0
@@ -314,32 +334,26 @@ function Update()
 end
 ```
 
-Each frame, the timer goes up by the frame's length. When it passes `interval`, the sprite blinks and the timer goes back down.
+---
+
+## 12. What's not available
+
+Only Lua's `base`, `math`, `table` and `string` libraries are loaded: no `os`, `io`, `require` or
+`coroutine`. Scripts can create entities (`Game.CreateEntity()`) and add or remove their
+components (`entity:AddComponent(Component.Sprite)`), but they can't attach scripts. Place anything that
+needs a script in the editor ahead of time and "switch it on" when you need it: move it into place, make its sprite
+visible, turn its collider on. Note that `entity.enabled = false` only pauses the entity's
+**scripts**. The entity is still drawn and still collides. See [Entity](Entity#enabled).
 
 ---
 
-## 12. What you can't do
+## 13. Working in an external editor
 
-Only some of Lua is available: the `base`, `math`, `table` and `string` parts. You can't use `os`, `io`, `require` or `coroutine`.
-
-Scripts **can**:
-
-- Create entities with `Game.CreateEntity()`.
-- Add and remove components with `entity:AddComponent(Component.Sprite)`.
-
-Scripts **can't** attach other scripts. If a new object needs a script, place it in the editor ahead of time and "switch it on" when you need it. For example, move it into place, make its sprite visible, or turn its collider on.
-
-One thing to watch out for: `entity.enabled = false` only pauses the entity's **scripts**. The entity is still drawn on screen and still collides with things. See [Entity](Entity.md).
-
----
-
-## 13. Using an outside code editor
-
-When scripting starts, the engine creates a file called `.luals/tilky_api.lua` in your project folder, next to `project.tilky`. It describes every Tilky type and function.
-
-If you open your project folder in VS Code with the **Lua** extension (called LuaLS), you get autocomplete and help popups for `entity`, `Input`, `Game` and everything else.
-
-Projects created in the launcher already have a `.luarc.json` file that sets this up. For an older project, create a file with that name in the project folder and put this in it:
+When scripting starts, the engine writes `.luals/tilky_api.lua` in your project folder, next to
+`project.tilky`. It describes every Tilky type and function. Open the project folder in VS Code with the **Lua** extension (LuaLS)
+and you get autocomplete and hover docs for `entity`, `Input`, `Game` and the rest. Projects made
+in the launcher come with a `.luarc.json` that points LuaLS at that file. For an older project,
+add one yourself:
 
 ```json
 {
@@ -348,27 +362,27 @@ Projects created in the launcher already have a `.luarc.json` file that sets thi
 }
 ```
 
-The built-in script editor uses the same information for its autocomplete.
+The built-in script editor's autocomplete comes from the same data.
 
 ---
 
-## 14. Fixing problems (debugging)
+## 14. Debugging
 
-- `Debug.Print(a, b, c)` prints any values to the in-game console, with spaces between them.
-- `Debug.LogInfo`, `LogWarning`, `LogError` and `LogCritical` write to the engine log instead of the console.
-- `Debug.Print("pos", entity.transform.position)` works. You can print vectors directly.
-- Some changes cause an error if you give them a bad value. For example, setting a sector's ceiling lower than its floor. If a value might be bad, wrap the call in `pcall`. That way an error won't stop your function:
+- `Debug.Print(a, b, c)` prints any values to the in-game console, separated by spaces.
+- `Debug.LogInfo`, `LogWarning`, `LogError` and `LogCritical` write to the engine log instead.
+- `tostring(v)` works on vectors: `Debug.Print("pos", entity.transform.position)`.
+- Some setters raise errors on bad values, like a sector ceiling below its floor. If the values
+  come from somewhere you don't control, wrap the call:
 
   ```lua
   local ok, err = pcall(function() sector:MoveFloorTo(1, height, 40) end)
   if not ok then Debug.LogWarning(err) end
   ```
 
----
-
 ## Where to go next
 
-- Callback Functions: when each callback runs, and in what order.
-- [Entity](Entity.md): everything you can do with `entity`.
-- The component pages, starting from the [[wiki index](https://claude.ai/chat/README.md)](README.md).
-- Example Scripts: complete example scripts for doors, lifts, pickups, enemies, UI and more.
+- [Callback Functions](Callback-Functions): exact timing and order of every callback.
+- [Entity](Entity): everything on `entity`.
+- The component pages, starting from the [wiki index](Lua-API-Documentation).
+- [Example Scripts](Example-Scripts): complete example scripts for doors, lifts, pickups,
+  enemies, UI and more.

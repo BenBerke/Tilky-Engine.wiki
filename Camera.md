@@ -7,7 +7,7 @@ looks and how wide it sees. A level **must** have at least one camera to play. W
 level refuses to start, and no scripts run.
 
 The usual setup puts the Camera on the player entity, next to a
-[Player Controller](PlayerController.md), which turns it with the mouse. A camera can also sit on
+[Player Controller](Player-Controller), which turns it with the mouse. A camera can also sit on
 any other entity: a security camera, a cutscene viewpoint, a spectator.
 
 ## How it works
@@ -15,11 +15,12 @@ any other entity: a security camera, a cutscene viewpoint, a spectator.
 ### Only one camera renders
 
 A level can contain many cameras, but only **one** is used at a time: the one with **Is Active**
-ticked.
+ticked. This counts each Camera component, so an entity with two cameras can only have one of them
+active, and only if no other camera in the level is.
 
-- **Ticking a camera's Is Active switches to it** and unticks every other camera, in the
-  inspector or from a script (`camera.isActive = true`). Is Active always shows which camera is in
-  use.
+- **Ticking a camera's Is Active switches to it** and unticks every other camera, including other
+  cameras on the same entity, in the inspector or from a script (`camera.isActive = true`). Is
+  Active always shows which camera is in use.
 - Unticking the active camera leaves **no** camera active, and nothing is drawn until a script
   ticks one.
 - Adding a Camera in the editor ticks it, so it takes over. A Camera added by a script
@@ -34,11 +35,11 @@ When the level starts:
 
 ### Where the camera is
 
-The view is placed at the camera entity's [Transform](Transform.md) position:
+The view is placed at the camera entity's [Transform](Transform) position:
 
-- If the **same entity** also has an active [Player Controller](PlayerController.md), the view is
-  raised by the controller's **Eye Height**. Transform positions are at the feet, so this puts
-  the eye at head height.
+- If the **same entity** also has an active [Player Controller](Player-Controller), the view is
+  raised by the controller's **Eye Height**. A player stands with its position at the
+  bottom of its collider, so this puts the eye at head height.
 - Otherwise the view is **exactly** at the Transform position. For a standalone camera, put its
   Transform at the height you want to see from.
 
@@ -60,13 +61,13 @@ I looking at", `camera:Raycast()` already shoots from the eye along this directi
 On screen, **right** is `(-cos(yaw), 0, sin(yaw))`. At yaw `0` that is **-x**, which is the way
 the player strafes with **D**.
 
-While a [Player Controller](PlayerController.md) is active, the mouse changes its own camera's
+While a [Player Controller](Player-Controller) is active, the mouse changes its own camera's
 `yaw` and `pitch` every frame, **but only while that camera is the active one**. When another
 entity's camera is active (a cutscene or security camera), the mouse does nothing. The mouse
 **adds** to the current angles, so a script can still nudge them (recoil, screen shake) and the
 mouse carries on from there.
 
-The audio **listener**, the "ears" for every [Audio Source](AudioSource.md), is at the active
+The audio **listener**, the "ears" for every [Audio Source](Audio-Source), is at the active
 camera, facing where it looks, so you hear from where you see.
 
 ### Lens
@@ -86,8 +87,8 @@ When a physics body walks up a step, physics lifts it onto the step in a single 
 smoothing, the view would jump up. With **Smooth Stepping** on, the view glides up to the new
 height instead, and does the same when stepping down.
 
-- It only applies to a camera whose entity has a [Collider](Collider.md) with a **Step Size**
-  above 0 and a grounded [Rigidbody](Rigidbody.md), which is how a player is normally set up.
+- It only applies to a camera whose entity has a [Collider](Collider) with a **Step Size**
+  above 0 and a grounded [Rigidbody](Rigidbody), which is how a player is normally set up.
 - **Smoothing Strength** sets how fast the view catches up. Each second it closes about
   `1 - e^(-strength)` of the remaining gap, so `1` is a slow, floaty glide, `10` is quick and `20`
   and above is nearly instant.
@@ -138,7 +139,7 @@ The methods below don't have that delay: they read `yaw` and `pitch` when you ca
 
 | Method | Returns | Description |
 |---|---|---|
-| `Raycast([length], [requireCollider])` | table or `nil` | Shoots a ray from the eye through the middle of the screen (the crosshair), ignoring the camera's own entity. `length` defaults to `farPlane` and `requireCollider` to `false`. Returns the same hit table as [`Game.Raycast`](Game.md#raycast), or `nil` on a miss. |
+| `Raycast([length], [requireCollider], [rayType])` | table or `nil` | Shoots a ray from the eye through the middle of the screen (the crosshair), ignoring the camera's own entity. `length` defaults to `farPlane`, `requireCollider` to `false` and `rayType` to `RayType.General` (see [Ray types](Game#ray-types)). Returns the same hit table as [`Game.Raycast`](Game#raycast), or `nil` on a miss. |
 | `GetEyePosition()` | Vector3 | Where the camera sees from: the Transform position, raised by **Eye Height** when the entity has an active Player Controller. See [Where the camera is](#where-the-camera-is). |
 | `WorldToScreen(point)` | Vector2 or `nil` | Where a world `point` shows up on screen, from `(0, 0)` top-left to `(1, 1)` bottom-right, the same space as UI anchors. Values outside `0`–`1` are off screen. `nil` when the point is behind the camera. |
 | `ScreenToRay(x, y)` | Vector3, Vector3 | The ray through a screen point (same `0`–`1` space): returns `origin, direction`, ready for `Game.Raycast`. `ScreenToRay(0.5, 0.5)` is the ray `Raycast` uses. |
@@ -273,7 +274,7 @@ function Update()
 end
 ```
 
-Switching to a camera on another entity doesn't stop the [Player Controller](PlayerController.md):
+Switching to a camera on another entity doesn't stop the [Player Controller](Player-Controller):
 WASD still moves the player along the player's own camera, but the mouse no longer looks around.
 To freeze the player during a cutscene, also set `playerController.isActive = false`, and turn it
 back on when you switch back.
@@ -299,4 +300,4 @@ end
 ```
 
 More camera effects (FOV kick, head bob) are in
-[`docs/scripts/16_camera_effects.md`](../scripts/16_camera_effects.md).
+[Camera Effects](Camera-Effects).

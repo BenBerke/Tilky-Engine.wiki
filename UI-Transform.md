@@ -3,8 +3,8 @@
 **Inspector name:** UI Transform · **Lua:** `entity.uiTransform` · **Public field type:** not available
 
 The UI Transform places a UI element on the screen. It is to UI entities what the
-[Transform](Transform.md) is to world entities: every UI entity has one, and the
-[Image](UISprite.md) and [Text](UIText.md) components draw inside the rectangle it describes.
+[Transform](Transform) is to world entities: every UI entity has one, and the
+[Image](UISprite) and [Text](UIText) components draw inside the rectangle it describes.
 
 Its layout model is **anchors + pivot + offset**. Elements can stick to a corner or an edge of the
 screen, or stretch with it, so a HUD keeps its layout at any window size.
@@ -53,16 +53,19 @@ top-left      = anchor point + position − size × pivot
 size          = scale  (or the anchor span, on stretched axes)
 ```
 
+On a stretched axis the element always covers the span between its anchors, whatever its pivot:
+its top-left on that axis is `screen size × Anchor Min + position`.
+
 Those results are readable as `resolvedPosition` (top-left corner) and `resolvedSize`.
 
 ### Rotation
 
-`rotation` turns the element around its centre, in degrees. It applies to [Images](UISprite.md).
-[Text](UIText.md) ignores it.
+`rotation` turns the element around its centre, in degrees. It applies to [Images](UISprite).
+[Text](UIText) ignores it.
 
 ## In the editor
 
-UI entities are edited in the **UI Editor** (add one with **Add UI Entity** in its Hierarchy). The
+UI entities are edited in the **UI Editor** (right-click the canvas and pick **Create UI Entity**). The
 canvas previews the layout at a target resolution.
 
 | Field | Lua | Default | Notes |
@@ -74,6 +77,31 @@ canvas previews the layout at a target resolution.
 | **Scale** | `scale` | `1, 1` | **Size in pixels**. The default is a 1 × 1 pixel dot, so set a real size. |
 | **Rotation** | `rotation` | `0` | Degrees. |
 | **Resolved Layout** | `resolvedPosition`, `resolvedSize` | | The computed result, read-only. |
+
+### On the canvas
+
+| Do this | To |
+|---|---|
+| Right-click | **Create UI Entity** (100 × 100, centred on the cursor); on an element also Duplicate, Frame and Delete. |
+| Click | Select the topmost element under the cursor. Click the same spot again to select the one underneath. |
+| Shift/Ctrl + click | Add the element to the selection, or take it out. |
+| Drag on empty canvas | Box select every element the box touches. |
+| Drag an element, the square or an arrow | Move the selection (an arrow moves along its axis only). |
+| Drag a corner or edge handle | Resize; the opposite side stays put. Hold Shift to keep the aspect ratio. A stretched axis has no handles: its size comes from the anchors. |
+| Drag the handle above the top edge | Rotate. |
+| Arrow keys | Nudge the selection 1 pixel (10 with Shift). |
+| Ctrl+D, Delete, Ctrl+Z / Ctrl+Y | Duplicate, delete, undo / redo. |
+| F | Frame the selection (or the whole screen). |
+| Escape | Cancel the drag, else deselect. |
+
+While moving and resizing, edges and centres **snap** to the screen's edges and centre, to other
+elements (**To Elements**), to the grid and to the safe area while those overlays are shown; a pink
+guide shows what it snapped to. Rotation snaps to 15°. Hold Alt to ignore snapping, or turn
+**Snap** off (N). Every key here can be rebound in **User Settings** (UI Editor groups).
+
+**Arrange** aligns the selection's left/centre/right/top/middle/bottom edges: to the screen when
+one element is selected, to their combined bounds when several are. **Distribute** spaces three or
+more evenly.
 
 ## Scripting
 
@@ -89,7 +117,7 @@ canvas previews the layout at a target resolution.
 | `resolvedPosition` | Vector2 | read-only | Final top-left corner on screen, in pixels. Updated when the frame is drawn. |
 | `resolvedSize` | Vector2 | read-only | Final size in pixels. |
 
-As with every vector, write a whole new value: `ui.position = Vector2(10, 20)`.
+Set a whole vector (`ui.position = Vector2(10, 20)`) or one component (`ui.position.x = 10`).
 
 ## Examples
 
@@ -97,11 +125,8 @@ As with every vector, write a whole new value: `ui.position = Vector2(10, 20)`.
 
 ```lua
 -- Scripts/UI/HealthBar.lua (UI entity with an Image, anchored top-left, pivot 0, 0)
----@field player Entity
-player = nil
-
----@field fullWidth number @ Width At Full Health
-fullWidth = 300
+public Entity player = nil
+public number fullWidth = 300
 
 local health
 
@@ -124,11 +149,8 @@ Because the pivot is at the left edge, the bar shrinks toward the left.
 
 ```lua
 -- Scripts/UI/SlideIn.lua
----@field from Vector2 @ Start Offset
-from = Vector2(0, -200)
-
----@field duration number
-duration = 0.5
+public Vector2 from = Vector2(0, -200)
+public number duration = 0.5
 
 local target
 local t = 0

@@ -3,8 +3,8 @@
 **Inspector name:** Flipbook · **Lua:** `entity.flipbook` · **Public field type:** `Flipbook`
 (the component) and `FlipbookAsset` (a `.fpk` file)
 
-A Flipbook animates a [Sprite](Sprite.md): a walking monster, a burning torch, a spinning coin. On
-a UI entity it animates a [UI Sprite](UISprite.md) instead: a blinking icon, an animated
+A Flipbook animates a [Sprite](Sprite): a walking monster, a burning torch, a spinning coin. On
+a UI entity it animates a [UI Sprite](UISprite) instead: a blinking icon, an animated
 crosshair. The animation itself lives in a **flipbook file** (`.fpk`) that you make in the editor.
 The Flipbook component plays that file on one of the entity's sprites.
 
@@ -39,7 +39,7 @@ The file's settings:
 
 A flipbook has no direction setting of its own: it uses the **sprite's** Direction Level. A frame
 always stores all 8 textures, but a single-direction sprite only shows slot 0 (N), and a 4-sided
-sprite only shows N, E, S and W. See [Sprite: Directions](Sprite.md#directions).
+sprite only shows N, E, S and W. See [Sprite: Directions](Sprite#directions).
 
 So one file can drive sprites with different direction levels. The Flipbook inspector warns about
 frames that are missing a texture the sprite will actually show.
@@ -216,7 +216,7 @@ end
 ```lua
 -- Scripts/Flipbooks/Attack.lua
 -- attackAnim is a Once flipbook. Its "strike" frame calls DealDamage.
--- The target needs the Health script from docs/scripts/10_health_and_damage.md.
+-- The target needs the Health script from the Health and Damage page.
 public FlipbookAsset attackAnim = nil
 public FlipbookAsset idleAnim = nil
 public Entity target = nil
@@ -258,4 +258,3 @@ function Toggle()
     entity.flipbook:SetFrame(isOn and "on" or "off")
 end
 ```
-### 

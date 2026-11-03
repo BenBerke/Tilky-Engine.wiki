@@ -11,7 +11,7 @@ monster looks different from the front, the side and the back.
 
 ### Size and position
 
-The image stands upright with its **bottom centre** on the entity's [Transform](Transform.md)
+The image stands upright with its **bottom centre** on the entity's [Transform](Transform)
 position, which is the feet:
 
 - **width** = the Transform's `scale.x`
@@ -24,7 +24,7 @@ The Transform's `scale.y` isn't used by sprites. New entities start at scale 32,
 An entity can have several Sprites, all drawn. Each sits at the Transform position plus its
 `offset` (turned with the entity's rotation). They all use the Transform's scale. `entity.sprite`
 is the first one; `entity:GetComponents(Component.Sprite)` lists them all. See
-[Several components of one type](Entity.md#several-components-of-one-type).
+[Several components of one type](Entity#several-components-of-one-type).
 
 ### Facing the camera
 
@@ -36,8 +36,8 @@ is the first one; `entity:GetComponents(Component.Sprite)` lists them all. See
 ### Is Active
 
 An inactive sprite isn't drawn at all, in the game or in the editor's 3D view. Everything else
-about the entity carries on: its scripts run, its [Collider](Collider.md) still collides and its
-[Audio Source](AudioSource.md) still plays. Use it to hide something and show it again later
+about the entity carries on: its scripts run, its [Collider](Collider) still collides and its
+[Audio Source](Audio-Source) still plays. Use it to hide something and show it again later
 without removing the component.
 
 ### Directions
@@ -69,7 +69,7 @@ appear on the opposite sides from what you expected, swap E with W (and NE with 
 - The **alpha** of Color does **not** make the sprite transparent. Only the texture's own
   transparency counts: pixels with alpha below 0.1 are cut out completely, everything else is fully
   opaque. There is no partial transparency.
-- The [sector](Sector.md#light)'s light darkens the sprite. Each channel of the tint is reduced by
+- The [sector](Sector#light)'s light darkens the sprite. Each channel of the tint is reduced by
   `(255 - light) / 255`, so a sector light of `128` takes about half off.
 - A picture slot with **no** texture draws as a solid black rectangle. Fill every slot the
   Direction Level uses.
@@ -149,7 +149,7 @@ end
 Only change the texture when the frame actually changes, not every frame.
 
 For anything more than a simple loop (a picture per direction, different timings per frame,
-sounds on certain frames, switching between walk and idle) use a [Flipbook](Flipbook.md) instead.
+sounds on certain frames, switching between walk and idle) use a [Flipbook](Flipbook) instead.
 While a Flipbook plays on a sprite, it overwrites that sprite's textures.
 
 ### Flash red when hurt

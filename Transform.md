@@ -5,31 +5,33 @@
 The Transform says **where an entity is**: its position, rotation and size in the world. Every
 world entity gets one when it is created, and almost every other component depends on it. Sprites
 and models are drawn at it, physics moves it, audio plays from it, and the camera looks out from
-it. [UI entities](Entity.md#world-entities-and-ui-entities) use a [UI Transform](UITransform.md)
+it. [UI entities](Entity#world-entities-and-ui-entities) use a [UI Transform](UI-Transform)
 instead.
 
 ## How it works
 
-### Position is at the feet
+### Position is the pivot
 
-`position` is the point at the **bottom** of the entity, where it touches the floor, not its
-centre:
+`position` is the point the entity's components hang off:
 
 - A sprite is drawn upward from it.
-- A sphere collider sits on it: its centre is one radius above `position`.
+- A [Collider](Collider)'s bottom sits at it plus the collider's `offset`. Physics only moves
+  `position` to keep the collider out of floors, walls and ceilings.
 - The player camera is `eyeHeight` above it.
 
-So an entity standing on a floor at height 0 has `position.y == 0`.
+With the default collider offset of `0, 0, 0`, an entity standing on a floor at height 0 has
+`position.y == 0`.
 
 ### Sector membership
 
-Every frame, any entity whose Transform changed is assigned to the [sector](Sector.md) that
+Every frame, any entity whose Transform changed is assigned to the [sector](Sector) that
 contains its `(x, z)` position. This drives `entity:GetSector()`, the sector's occupancy lists and
 the `OnSectorChange` / `OnEntityEnter` / `OnEntityExit` callbacks. It doesn't matter what moved the
 entity: physics, the player controller or a script.
 
-`relativeHeight` is the height of the feet above the current floor. Physics keeps it up to date for
-entities with a Rigidbody and a Collider, and uses it to decide whether gravity applies.
+`relativeHeight` is the height of the entity's base collider's bottom above the current floor (the
+base collider is its lowest active, non-trigger collider). Physics keeps it up to date for entities with
+a Rigidbody and a Collider.
 
 ### Scale
 
@@ -37,9 +39,9 @@ entities with a Rigidbody and a Collider, and uses it to decide whether gravity 
 
 | Used by | How |
 |---|---|
-| [Sprite](Sprite.md) | `scale.x` is the sprite's **width**, `scale.z` its **height**. `scale.y` is not used. |
-| [Model](Model.md) | Multiplies the model on each axis. |
-| Physics | `scale.y` is the body height used for ceiling collision (at least the collider's diameter). |
+| [Sprite](Sprite) | `scale.x` is the sprite's **width**, `scale.z` its **height**. `scale.y` is not used. |
+| [Model](Model) | Multiplies the model on each axis. |
+| [Collider](Collider) | Multiplies its size and offset: a radius by `scale.x`, a capsule's height by `scale.y`, a box on each axis. See [Size and scale](Collider#size-and-scale). |
 
 New entities start at `32, 32, 32`.
 
@@ -51,19 +53,19 @@ New entities start at `32, 32, 32`.
 An entity **faces its local +Z**. With rotation `0, 0, 0` it faces +Z on the map, and rotation Y
 turns it left and right the same way as camera `yaw`, so Y `90` faces +X. The rotation is used by:
 
-- [Models](Model.md) and **static** [sprites](Sprite.md), which turn with it fully.
-- 4- and 8-direction [sprites](Sprite.md#directions), which use the facing flattened onto
+- [Models](Model) and **static** [sprites](Sprite), which turn with it fully.
+- 4- and 8-direction [sprites](Sprite#directions), which use the facing flattened onto
   the map to pick which of their images you see.
-- The [Audio Source's](AudioSource.md#sound-cone) sound cone, which points along the facing,
+- The [Audio Source's](Audio-Source#sound-cone) sound cone, which points along the facing,
   tilted up or down too.
 
-It does not move the camera. The camera has its own `yaw` and `pitch` (see [Camera](Camera.md)).
+It does not move the camera. The camera has its own `yaw` and `pitch` (see [Camera](Camera)).
 
 ## In the editor
 
 | Field | Lua | Default | Notes |
 |---|---|---|---|
-| **Position** (X, Y, Z) | `position` | `0, 0, 0` | World position of the feet. |
+| **Position** (X, Y, Z) | `position` | `0, 0, 0` | World position of the entity's pivot. |
 | **Rotation** (X, Y, Z) | `rotation` | `0, 0, 0` | Degrees in the inspector, a quaternion in Lua. |
 | **Scale** (X, Y, Z) | `scale` | `32, 32, 32` | See [Scale](#scale). |
 
@@ -72,10 +74,10 @@ It does not move the camera. The camera has its own `yaw` and `pitch` (see [Came
 | Property | Type | | Description |
 |---|---|---|---|
 | `isValid` | boolean | read-only | `false` if the entity or its Transform is gone. |
-| `position` | Vector3 | read/write | Feet position. Setting it updates sector membership this frame. |
+| `position` | Vector3 | read/write | Pivot position. Setting it updates sector membership this frame. |
 | `rotation` | Vector4 | read/write | Quaternion `(x, y, z, w)`. Normalised when written. |
 | `scale` | Vector3 | read/write | |
-| `relativeHeight` | number | read/write | Height above the floor. Physics overwrites it every frame on physics bodies. |
+| `relativeHeight` | number | read/write | Height of the base collider's bottom above the floor. Physics overwrites it every frame on physics bodies. |
 | `sectorIndex` | integer | read-only | Internal index of the current sector, `-1` outside the map. Use `entity:GetSector()` instead: it returns the sector itself and survives map edits. |
 | `isDirty` | boolean | read/write | Engine flag meaning "moved this frame". You shouldn't need it. |
 | `forward` | Vector3 | read-only | Unit vector the entity faces (local +Z), from `rotation`. |
@@ -110,14 +112,14 @@ entity.transform.position = p           -- moves the entity
 
 ### Moving things that have a Rigidbody
 
-Setting `position` teleports the entity. On an entity with a [Rigidbody](Rigidbody.md) that is fine
+Setting `position` teleports the entity. On an entity with a [Rigidbody](Rigidbody) that is fine
 for teleports and respawns. For normal movement, set the Rigidbody's `velocity` so physics can do
 the moving and stop it at walls. A position set by a script is not checked against walls until
 physics runs later in the frame, and a big jump can pass straight through a thin wall.
 
 ### Rotation helpers
 
-[`mathT`](mathT.md#quaternions) has the quaternion functions. Angles are in degrees, the same as
+[`mathT`](mathT#quaternions) has the quaternion functions. Angles are in degrees, the same as
 the inspector:
 
 ```lua

@@ -112,7 +112,7 @@ end
 **Attach to:** an Entity with a `Collider`. Works with the Interactor above.
 
 Toggles a channel that doors, alarms, and lights can listen to
-(see [05_doors.md](05_doors.md) and [07_lighting.md](07_lighting.md)).
+(see [05_doors.md](Door) and [07_lighting.md](Lighting)).
 
 ```lua
 -- Scripts/Interaction/Lever.lua (entity script)
@@ -146,7 +146,7 @@ end
 
 Left mouse fires an instant ray from the player's eyes. It supports fire rate, ammo, and reloading, and damages
 anything hit that has a `Health` script
-([10_health_and_damage.md](10_health_and_damage.md)).
+([10_health_and_damage.md](Health-and-Damage)).
 
 ```lua
 -- Scripts/Interaction/Hitscan.lua (entity script)

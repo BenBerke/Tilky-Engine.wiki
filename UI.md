@@ -5,7 +5,7 @@ UI elements are Entities with UI components:
 | Component | Accessor | Members |
 |-----------|----------|---------|
 | `UIText` | `entity.uiText` | `text` |
-| `UISprite` | `entity.uiSprite` | `textureIndex` |
+| `UISprite` | `entity.uiSprite` | `textureIndex`, `color` |
 | `UITransform` | `entity.uiTransform` | `position`, `scale`, `rotation`, `anchorMin`, `anchorMax`, `pivot`, and read-only `resolvedPosition`, `resolvedSize` |
 
 Each accessor is `nil` when the Entity doesn't have that component, so check before using it.
@@ -17,7 +17,7 @@ Each accessor is `nil` when the Entity doesn't have that component, so check bef
 **Attach to:** a UI Entity with a `UIText`.
 
 Shows the player's health as text, using the `Health` script from
-[10_health_and_damage.md](10_health_and_damage.md).
+[10_health_and_damage.md](Health-and-Damage).
 
 ```lua
 -- Scripts/UI/HealthHud.lua (entity script)
@@ -97,7 +97,7 @@ end
 ```
 
 **Calling it from another script** (for example, the locked door in
-[05_doors.md](05_doors.md)):
+[05_doors.md](Door)):
 
 ```lua
 public Behaviour messageBox = nil

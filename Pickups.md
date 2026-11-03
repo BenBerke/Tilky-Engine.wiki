@@ -1,7 +1,7 @@
 # 11 - Pickups
 
 Pickups are plain entity scripts that compare distances every frame. For a nicer look, add
-[BobAndSpin](04_entity_movement.md#bob-and-spin) to the same Entity.
+[BobAndSpin](Entity-Movement#bob-and-spin) to the same Entity.
 
 Collected items are recorded in the shared `Global` table so any other script (a door, the HUD,
 an exit) can react:

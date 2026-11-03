@@ -60,7 +60,7 @@ end
   inspector.
 - Nothing here checks for a low ceiling above the player, so standing up can clip into a ceiling.
 - Other scripts that write `speed`, `runningSpeed` or `eyeHeight` (like the speed zone below, or
-  the head bob in [16_camera_effects.md](16_camera_effects.md)) will fight this one.
+  the head bob in [16_camera_effects.md](Camera-Effects)) will fight this one.
 
 ---
 

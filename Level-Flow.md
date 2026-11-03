@@ -2,7 +2,7 @@
 
 Scripts that tie a level together: getting from A to B, saving progress, and unlocking the exit.
 They communicate through the shared `Global` table, as described in
-[05_doors.md](05_doors.md#switch-and-channel-door).
+[05_doors.md](Door#switch-and-channel-door).
 
 ---
 
@@ -119,7 +119,7 @@ end
 ## Kill counter that unlocks the exit
 
 Enemies report their deaths to a counter, and the counter turns on a channel when enough have
-fallen. Any [ChannelDoor](05_doors.md#switch-and-channel-door) on that channel then opens.
+fallen. Any [ChannelDoor](Door#switch-and-channel-door) on that channel then opens.
 
 ### The counter
 
@@ -131,7 +131,7 @@ public int killsRequired = 3
 public string channel = "exit"
 
 -- Called by an enemy's Health script (its "Death Listener" field points at this script).
-public function OnDeath(who)
+public function OnEnemyDied(who)
     Global.kills = (Global.kills or 0) + 1
     Debug.Print(who.name .. " down (" .. Global.kills .. "/" .. killsRequired .. ")")
 
@@ -144,7 +144,7 @@ end
 ```
 
 **Setup:** on every enemy's `Health` script, drag the manager's `KillCounter` script into the
-**Death Listener** field ([10_health_and_damage.md](10_health_and_damage.md)).
+**Death Listener** field ([10_health_and_damage.md](Health-and-Damage)).
 
 ---
 
@@ -157,7 +157,7 @@ example the `exit` channel the kill counter above turns on.
 
 `Game.LoadLevel` switches at the end of the frame, so the script stops checking once it has asked
 (`loading`). Only the `Global` table carries over to the next level. See
-[Game.LoadLevel](../wiki/Game.md#loadlevel).
+[Game.LoadLevel](Game#loadlevel).
 
 ```lua
 -- Scripts/Flow/LevelExit.lua (entity script)

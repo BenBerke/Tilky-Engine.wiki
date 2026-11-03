@@ -9,7 +9,7 @@ have **any number** of scripts, including several copies of the same one.
 Sectors take scripts too, in the **Scripts** section of the sector inspector. They work the same
 way, with the differences listed in [Sector scripts](#sector-scripts).
 
-New to scripting? Start with [Getting Started](GettingStarted.md).
+New to scripting? Start with [Getting Started](Getting-Started-with-Scripting).
 
 ## How it works
 
@@ -30,7 +30,7 @@ imps running `Imp.lua` never share a `health` variable. What they do share:
 | Shared | What it is |
 |---|---|
 | Engine globals | `Input`, `Game`, `GameTime`, `Debug`, `mathT`, `Vector2`, `Vector3`, `Vector4`, `ColliderType`, and Lua's `math`, `string`, `table` |
-| `Global` | A table **every** script can read and write. It keeps its contents when the level changes and starts empty each time the game starts. See [Global](Global.md). |
+| `Global` | A table **every** script can read and write. It keeps its contents when the level changes and starts empty each time the game starts. See [Global](Globals). |
 
 Each environment also gets its own owner globals:
 
@@ -45,7 +45,7 @@ Each environment also gets its own owner globals:
    and sets every variable to its inline default.
 2. The inspector's values for the public fields are then written **over** those defaults.
 3. Once every script in the level has loaded, `OnEnable` and `Start` run, then `Update` every
-   frame, and so on. See [Callback Functions](CallbackFunctions.md).
+   frame, and so on. See [Callback Functions](Callback-Functions).
 
 So code at the top of the file only ever sees the inline defaults. Anything that depends on a
 public field belongs in `Start` or later.
@@ -53,7 +53,7 @@ public field belongs in `Start` or later.
 ### Enabled
 
 The component's **Enabled** box is the script's own switch. A script runs only while **both** it
-and its entity are enabled (see [Entity: enabled](Entity.md#enabled)). Scripts can flip a
+and its entity are enabled (see [Entity: enabled](Entity#enabled)). Scripts can flip a
 script's switch through a [Behaviour reference](#behaviour-references): `behaviour.enabled = false`.
 
 ### Errors
@@ -83,7 +83,7 @@ public <type> <name> = <default>
   `= <default>` is optional; without it the field starts at zero, empty or `nil`.
 - Mistakes in a declaration (unknown type, wrong kind of default, a field declared twice) are
   shown in the inspector like a syntax error, and the script doesn't run until they're fixed.
-- Names used by the engine can't be fields: every [callback](CallbackFunctions.md) name, `entity`,
+- Names used by the engine can't be fields: every [callback](Callback-Functions) name, `entity`,
   `sector`, `Global`, `GameTime`, `Input`, `Game` and `Debug`.
 - If you delete or rename a field in the script, its saved value is dropped. A renamed field
   starts again from its default.
@@ -98,14 +98,14 @@ public <type> <name> = <default>
 | `string` | string | `"text"` | text box |
 | `Vector2` / `Vector3` / `Vector4` | vector | `Vector3(0, 1, 0)` | 2 to 4 number boxes |
 | `enum(A, B, C)` | integer: `0` for A, `1` for B, ... | one of the options, e.g. `B` | dropdown |
-| `Key` | a [`Key`](Input.md#keys) value | `Key.E` | dropdown of every key |
-| `Entity` | [Entity](Entity.md) or `nil` | `nil` | entity picker |
-| `Sector` | [Sector](Sector.md) or `nil` | `nil` | sector picker |
-| `Wall` | [Wall](Wall.md) or `nil` | `nil` | wall picker |
+| `Key` | a [`Key`](Input#keys) value | `Key.E` | dropdown of every key |
+| `Entity` | [Entity](Entity) or `nil` | `nil` | entity picker |
+| `Sector` | [Sector](Sector) or `nil` | `nil` | sector picker |
+| `Wall` | [Wall](Wall) or `nil` | `nil` | wall picker |
 | `Behaviour` / `Script` | [Behaviour](#behaviour-references) or `nil` | `nil` | picks one script on one entity |
-| `Transform`, `Sprite`, `Model`, `Flipbook`, `AudioSource`, `PlayerController`, `Camera`, `Collider`, `Rigidbody` | that component or `nil` | `nil` | picks one component on one entity (an entity can have several) |
+| `Transform`, `Sprite`, `Model`, `Flipbook`, `AudioSource`, `PlayerController`, `Camera`, `Collider`, `Rigidbody`, `Pathfinder`, `MonsterAI`, `ParticleEmitter` | that component or `nil` | `nil` | picks one component on one entity (an entity can have several) |
 | `Asset` / `Texture` | the texture's path as a string (`""` if unset) | `nil` | texture picker |
-| `FlipbookAsset` | the `.fpk` file's path as a string (`""` if unset), ready for [`flipbook:Play`](Flipbook.md#scripting) | `nil` | flipbook picker |
+| `FlipbookAsset` | the `.fpk` file's path as a string (`""` if unset), ready for [`flipbook:Play`](Flipbook#scripting) | `nil` | flipbook picker |
 
 List types (`number[]`) aren't supported.
 
@@ -204,6 +204,7 @@ Rules for public functions, all reported like a syntax error:
   `a:b()`, and not a [callback](Callback-Functions) or other engine name.
 - It can only be **called** by name, not used as a value: `pcall(TakeDamage, 5)` or
   `onHit = TakeDamage` are errors. Wrap it instead: `onHit = function(...) TakeDamage(...) end`.
+  The exception is the first argument of an [Invoke function](Invoke): `Invoke(TakeDamage, 1, 5)`.
 - No `local`, parameter or loop variable with the same name, and no second definition.
 
 A function without `public` can still be called through a reference, but it then gets the handle
@@ -316,4 +317,4 @@ Remember to mutate `Global` (`Global.x = ...`) rather than replace it (`Global =
 would only change your own script's copy of the variable.
 
 For a fuller event bus, timers and other helpers, see
-[`docs/scripts/13_utilities.md`](../scripts/13_utilities.md).
+[Utilities](Utilities).

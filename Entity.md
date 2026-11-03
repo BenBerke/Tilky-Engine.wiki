@@ -2,9 +2,9 @@
 
 An entity is one thing placed in a level: the player, a monster, a lamp, a pickup, a HUD label.
 On its own an entity is just a **name**, some **tags** and an **ID**. Everything it can actually do
-comes from its **components**: a [Transform](Transform.md) gives it a place in the world, a
-[Sprite](Sprite.md) makes it visible, a [Collider](Collider.md) makes it solid, a
-[Script](Script.md) gives it custom behaviour, and so on.
+comes from its **components**: a [Transform](Transform) gives it a place in the world, a
+[Sprite](Sprite) makes it visible, a [Collider](Collider) makes it solid, a
+[Script](Script) gives it custom behaviour, and so on.
 
 ## World entities and UI entities
 
@@ -12,8 +12,8 @@ There are two kinds of entity:
 
 | Kind | Starts with | Used for |
 |---|---|---|
-| World entity | a [Transform](Transform.md) | Anything that exists in the 3D level. |
-| UI entity | a [UI Transform](UITransform.md) | HUD elements drawn on top of the screen: [Image](UISprite.md) and [Text](UIText.md). |
+| World entity | a [Transform](Transform) | Anything that exists in the 3D level. |
+| UI entity | a [UI Transform](UI-Transform) | HUD elements drawn on top of the screen: [Image](UISprite), [Text](UIText) and [Button](UIButton). |
 
 UI entities are listed separately in the Hierarchy. They have no Transform, so they are never
 "inside" a sector, never collide and `entity:GetSector()` returns `nil` for them.
@@ -27,8 +27,8 @@ deselects. Right click opens an entity's settings.
 | Field | What it does |
 |---|---|
 | **Name** | Display name. `Game.FindEntity("Name")` looks entities up by it. Names don't have to be unique. |
-| **Tags** | Labels from the project's tag list (Project Settings). Scripts can test them with `HasTag`, and `Game.FindEntitiesWithTag` finds every entity with one. Scripts can read tags but not change them. |
-| **Components** | The components on this entity. **Add Component** adds one, clicking one opens its settings, and **Remove** deletes it. |
+| **Tags** | Labels from the project's tag list (Project Settings > **Tags**). Every project has a **Player** tag, added automatically; give it to your player so things like [Make Door](Sector#make-door) react to it. Scripts can test tags with `HasTag`, and `Game.FindEntitiesWithTag` finds every entity with one. Scripts can also give an entity a tag or take one away while the game runs ([`AddTag` / `RemoveTag`](#tags)), but only tags from this list. **Event Tags** (their own list in Project Settings) aren't offered here: they only link events to dispatches. |
+| **Components** | The components on this entity, each a section you can fold and unfold by clicking its header (the editor remembers this per component type). Components that can be switched off have a checkbox on the header. The **⋮** button (or right-click on the header) has **Move Up**, **Move Down**, the prefab **Revert** / **Apply to Prefab** and **Remove Component**. **Add component...** at the bottom adds one. |
 
 An entity can hold **one** of each component, except scripts: it can have any number of
 **Custom Script** components, even several copies of the same script.
@@ -46,7 +46,8 @@ other entities from:
 | A callback | `other` in `OnCollisionEnter(other)`, `entity` in a sector's `OnEntityEnter(entity)` |
 | A new one | `Game.CreateEntity()`, see [Creating entities](#creating-entities) |
 | By name | `Game.FindEntity("Player")` (first match or `nil`), `Game.FindEntities("Crate")` (list) |
-| By tag | `Game.FindEntitiesWithTag("enemy")` (list) |
+| By tag | `Game.FindEntitiesWithTag("enemy")` (list), `Game.FindNearestWithTag("enemy", entity)` (the closest) |
+| Around a point | `Game.OverlapSphere(center, radius)` (every entity whose collider touches the sphere) |
 | By ID | `Game.GetEntity(id)`, for example with a raycast hit's `entityID` |
 | All of them | `Game.GetEntities()` |
 | In a sector | `sector:GetEntities()`, `sector:GetEntitiesWithTag(tag)` |
@@ -77,18 +78,22 @@ except Transform and UI Transform). The property returns the **first** one, and
 
 | Flag | Component property | Page |
 |---|---|---|
-| `hasTransform` | `transform` | [Transform](Transform.md) |
-| `hasSprite` | `sprite` | [Sprite](Sprite.md) |
-| `hasModel` | `model` | [Model](Model.md) |
-| `hasFlipbook` | `flipbook` | [Flipbook](Flipbook.md) |
-| `hasAudioSource` | `audioSource` | [Audio Source](AudioSource.md) |
-| `hasPlayerController` | `playerController` | [Player Controller](PlayerController.md) |
-| `hasCamera` | `camera` | [Camera](Camera.md) |
-| `hasCollider` | `collider` | [Collider](Collider.md) |
-| `hasRigidbody` | `rigidbody` | [Rigidbody](Rigidbody.md) |
-| `hasUITransform` | `uiTransform` | [UI Transform](UITransform.md) |
-| `hasUISprite` | `uiSprite` | [UI Sprite](UISprite.md) |
-| `hasUIText` | `uiText` | [UI Text](UIText.md) |
+| `hasTransform` | `transform` | [Transform](Transform) |
+| `hasSprite` | `sprite` | [Sprite](Sprite) |
+| `hasModel` | `model` | [Model](Model) |
+| `hasFlipbook` | `flipbook` | [Flipbook](Flipbook) |
+| `hasAudioSource` | `audioSource` | [Audio Source](Audio-Source) |
+| `hasPlayerController` | `playerController` | [Player Controller](Player-Controller) |
+| `hasCamera` | `camera` | [Camera](Camera) |
+| `hasCollider` | `collider` | [Collider](Collider) |
+| `hasRigidbody` | `rigidbody` | [Rigidbody](Rigidbody) |
+| `hasPathfinder` | `pathfinder` | [Pathfinder](Pathfinder) |
+| `hasMonsterAI` | `monsterAI` | [Monster AI](Monster-AI) |
+| `hasParticleEmitter` | `particleEmitter` | [Particle Emitter](Particle-Emitter) |
+| `hasUITransform` | `uiTransform` | [UI Transform](UI-Transform) |
+| `hasUISprite` | `uiSprite` | [UI Sprite](UISprite) |
+| `hasUIText` | `uiText` | [UI Text](UIText) |
+| `hasUIButton` | `uiButton` | [UI Button](UIButton) |
 
 Scripts can add and remove them with `AddComponent` and `RemoveComponent`. See
 [Adding and removing components](#adding-and-removing-components).
@@ -104,17 +109,19 @@ Scripts can add and remove them with `AddComponent` and `RemoveComponent`. See
 | `HasScriptNamed(name)` | boolean | `true` if a script matching `name` is attached. Same matching as `GetScript`. |
 | `HasTag(tag)` | boolean | `true` if the entity has `tag`. An unknown tag name returns `false`. |
 | `GetTag(index)` | string | The `index`-th tag, 1-based. Raises an error if out of range. |
-| `GetSector()` | Sector or `nil` | The sector the entity stands in, or `nil` outside the map or without a Transform. See [Sector occupancy](Sector.md#occupancy). |
-| `AddComponent(component)` | the component | Adds a new component, e.g. `Component.Sprite`, after any it already has, and returns it. See [Adding and removing components](#adding-and-removing-components). |
+| `AddTag(tag)` | boolean | Gives the entity `tag`. `false` if it already had it. See [Tags](#tags). |
+| `RemoveTag(tag)` | boolean | Takes `tag` away. `false` if it didn't have it. See [Tags](#tags). |
+| `GetSector()` | Sector or `nil` | The sector the entity stands in, or `nil` outside the map or without a Transform. See [Sector occupancy](Sector#occupancy). |
+| `AddComponent(component)` | the component | Adds a new component, e.g. `Component.Sprite`, after any it already has, and returns it. With a script name (`"EnemyAI"`) it adds that script and returns its `Behaviour`. See [Adding and removing components](#adding-and-removing-components) and [Adding scripts](#adding-scripts). |
 | `GetComponents(component)` | table | Every component of that type, in order, e.g. `entity:GetComponents(Component.AudioSource)`. An empty table if there are none. |
 | `RemoveComponent(component)` | boolean | With a type (`Component.Collider`), removes **every** component of that type. With a component (`entity.collider`), removes just that one. `false` if there was nothing to remove. |
 
-Script references (`Behaviour`) are covered on the [Script](Script.md#behaviour-references) page.
+Script references (`Behaviour`) are covered on the [Script](Script#behaviour-references) page.
 
 ### Callbacks
 
 Entity scripts can define these, on top of the usual `Start`, `Update` and friends. Details and
-timing are in [Callback Functions](CallbackFunctions.md).
+timing are in [Callback Functions](Callback-Functions).
 
 | Callback | Called when |
 |---|---|
@@ -123,6 +130,34 @@ timing are in [Callback Functions](CallbackFunctions.md).
 | `OnSectorChange(sector)` | This entity moved into a different sector. `sector` is `nil` if it left the map. |
 
 ---
+
+## Tags
+
+```lua
+entity:AddTag("Burning")      -- true, or false if it already had it
+entity:RemoveTag("Burning")   -- true, or false if it didn't have it
+entity:HasTag("Burning")      -- false
+```
+
+Tags are made in **Project Settings > Tags**. Scripts can't make new ones, only give an entity one
+from that list or take one away:
+
+- A tag name that isn't in the list raises an error, so a typo is caught at the line. So does an
+  **Event Tag**: those only link events to dispatches and can't go on an entity.
+- The change counts straight away for everything that looks at tags: `HasTag`,
+  `Game.FindEntitiesWithTag`, `sector:GetEntitiesWithTag`, and the tag filters of events (so
+  adding **Player** to an entity lets it open [Make Door](Sector#make-door) doors).
+- Like every change made while the game runs, it isn't saved into the level. Stopping the game in
+  the editor puts the tags back.
+
+```lua
+-- Scripts/Alarm.lua: guards that hear the alarm become "Alerted", which other scripts check.
+function RaiseAlarm()
+    for _, guard in ipairs(Game.FindEntitiesWithTag("Guard")) do
+        guard:AddTag("Alerted")
+    end
+end
+```
 
 ## enabled
 
@@ -134,8 +169,8 @@ timing are in [Callback Functions](CallbackFunctions.md).
   Enabled box is ticked.
 - It does **not** hide the entity, stop its physics or stop its sound. A disabled entity is still
   drawn, still collides and is still counted inside its sector. To make something disappear, change
-  the components themselves: shrink its [Transform](Transform.md) scale to 0 so its sprite or model
-  isn't drawn, and turn off its [collider](Collider.md). See the example below.
+  the components themselves: shrink its [Transform](Transform) scale to 0 so its sprite or model
+  isn't drawn, and turn off its [collider](Collider). See the example below.
 - It is saved with the level.
 
 ## Destroying entities
@@ -156,8 +191,12 @@ drawn, it collides, its handle is valid. At the end of the frame every script on
 
 `Game.CreateEntity()` adds a new, empty world entity to the level and returns it;
 `Game.CreateEntity(true)` adds a UI entity. It starts with only a Transform (or UI Transform). Give
-it more with [`AddComponent`](#adding-and-removing-components). It can't be given a script. See
-[Game.CreateEntity](Game.md#createentity).
+it more with [`AddComponent`](#adding-and-removing-components), scripts included (see
+[Adding scripts](#adding-scripts)). A world entity can be placed in the same call:
+`Game.CreateEntity(false, position, rotation)`.
+
+`Game.CreateEntity(otherEntity)` adds a copy of another entity, scripts included. Pass an `Entity`
+field holding a `.prefab` to spawn that prefab. See [Game.CreateEntity](Game#createentity).
 
 ## Adding and removing components
 
@@ -172,7 +211,7 @@ its values as you type `Component.`:
 
 | World entities | UI entities |
 |---|---|
-| `Component.Transform`, `Component.Sprite`, `Component.Model`, `Component.Flipbook`, `Component.AudioSource`, `Component.PlayerController`, `Component.Camera`, `Component.Collider`, `Component.Rigidbody` | `Component.UITransform`, `Component.UISprite`, `Component.UIText`, `Component.Flipbook` |
+| `Component.Transform`, `Component.Sprite`, `Component.Model`, `Component.Flipbook`, `Component.AudioSource`, `Component.PlayerController`, `Component.Camera`, `Component.Collider`, `Component.Rigidbody`, `Component.Pathfinder`, `Component.MonsterAI` | `Component.UITransform`, `Component.UISprite`, `Component.UIText`, `Component.UIButton`, `Component.Flipbook` |
 
 `Component.Flipbook` is the only one that goes on both: on a UI entity it animates a UI Sprite.
 
@@ -193,7 +232,8 @@ its values as you type `Component.`:
   `isValid == false`.
 - World components can't be added to a UI entity (one with a UI Transform), and UI components
   can't be added to a world entity (one with a Transform). Trying raises an error.
-- **Scripts** can't be added or removed this way, so there is no `Component.Script`.
+- **Scripts** are added by name instead of with a `Component` value. See
+  [Adding scripts](#adding-scripts).
 - On an entity that has been destroyed, `AddComponent` returns `nil` and `RemoveComponent`
   returns `false`.
 
@@ -203,13 +243,64 @@ puts every entity back the way it was.
 Some components behave differently when added while the game runs:
 
 - **Player Controller**: a new one starts with `isActive` off. Set it to `true` to switch control
-  to it (see [Which controller is used](PlayerController.md#which-controller-is-used)). Removing the
+  to it (see [Which controller is used](Player-Controller#which-controller-is-used)). Removing the
   running one stops player movement until another is ticked.
 - **Camera**: a new camera starts with `isActive` off, so it doesn't cut the view. Set it to `true`
-  to switch to it (see [Only one camera renders](Camera.md#only-one-camera-renders)). Removing the
+  to switch to it (see [Only one camera renders](Camera#only-one-camera-renders)). Removing the
   active camera leaves nothing to draw the level with until another is ticked.
 - **Audio Source**: `playOnStart` has nothing to wait for, so a new source never starts by itself.
   Call `Play()`, or set `looping` with a `soundFileName`.
+
+## Adding scripts
+
+```lua
+local ai = enemy:AddComponent("EnemyAI")   -- Scripts/EnemyAI.lua, returns its Behaviour
+ai.speed = 80                               -- set its public fields straight away
+ai:SetTarget(player)                        -- or call its public functions
+```
+
+`AddComponent` with a **string** attaches that script and returns a
+[`Behaviour`](Script#behaviour-references) for it. Scripts go on world and UI entities alike, and
+an entity can have the same script more than once.
+
+**The name** is the script's path under `Assets`, without `.lua` (adding it is fine too). You can
+leave out leading folders as long as only one script matches:
+
+| Name | Finds |
+|---|---|
+| `"Scripts/Enemies/EnemyAI"` | exactly that file |
+| `"Enemies/EnemyAI"` | any `.../Enemies/EnemyAI.lua` |
+| `"EnemyAI"` | any `EnemyAI.lua`, in any folder |
+
+No match raises an error, and so does a name that matches more than one script (the error lists
+them; write more of the path). `AddComponent("Sprite")` and the other component names are looked up
+as scripts too; if there is no such script, the error reminds you to write `Component.Sprite`.
+
+**When it runs**, the same as in Unity:
+
+1. Inside the `AddComponent` call, the script is loaded: its top-level code runs and its public
+   fields get their default values. Then `OnEnable` runs, if the entity is enabled.
+2. `AddComponent` returns. The `Behaviour` works straight away, so you can set fields and call
+   functions on it.
+3. `Start` runs on the next frame, before the script's first `Update`. So it already sees the fields
+   you set in step 2.
+
+On a disabled entity, step 1 stops after loading. `OnEnable` and `Start` run once the entity is
+enabled, like any other script.
+
+- If the script fails to load (a syntax error, an error in its top-level code), the error is
+  shown in the console, the script isn't left attached, and `AddComponent` returns `nil`.
+- On an entity that has been destroyed, it returns `nil`.
+- Like every change made while the game runs, it isn't saved into the level.
+
+```lua
+-- Scripts/Infect.lua (trigger): whatever walks in starts burning.
+function OnTriggerEnter(other)
+    if not other:HasScriptNamed("Burning") then
+        other:AddComponent("Burning").damagePerSecond = 5
+    end
+end
+```
 
 ## Several components of one type
 
@@ -219,21 +310,22 @@ shape.
 
 - **Order.** An entity's components of one type have an order. `entity.audioSource` and the other
   component properties return the **first** one; `entity:GetComponents(Component.AudioSource)`
-  returns all of them in order. In the inspector each one has its own card. Drag a card onto
-  another of the same type to reorder them. The order is saved with the level.
+  returns all of them in order. In the inspector each one has its own section. Drag a section's
+  header onto another of the same type, or use **Move Up** / **Move Down** in its **⋮** menu, to
+  reorder them. The order is saved with the level.
 - **Offsets.** Sprite, Model, Collider and Audio Source have an `offset`: a position relative to the
-  [Transform](Transform.md), turned with the entity's rotation. Use it to place several of them
+  [Transform](Transform), turned with the entity's rotation. Use it to place several of them
   at different spots on one entity.
 - **References.** A `public AudioSource door` field (and the other component fields) points at one
   exact component, so it keeps pointing at the right one when others are added, removed or
-  reordered. See [public fields](Script.md#public-fields).
+  reordered. See [public fields](Script#public-fields).
 - **What duplicates do:**
 
 | Component | With several on one entity |
 |---|---|
 | Sprite, Model | Each is drawn, at its own offset. They all use the Transform's scale. |
 | Audio Source | Each plays its own sound at its own offset, so they don't cut each other off. |
-| Collider | Together they are one compound shape. Each sits at its offset and pushes the whole entity. Collision and trigger callbacks still fire once per pair of entities. See [Collider](Collider.md#several-on-one-entity). |
+| Collider | Together they are one compound shape. Each sits at its offset and pushes the whole entity. Collision and trigger callbacks still fire once per pair of entities. See [Collider](Collider#several-on-one-entity). |
 | Rigidbody | Only the **first** one simulates. The others are kept but do nothing. |
 | Camera, Player Controller | Still only one active in the whole level, counting each component: ticking one unticks every other, including the ones on the same entity. |
 | UI Sprite, UI Text | Each is drawn in the UI Transform's rectangle. UI components have no offset. |

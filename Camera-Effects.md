@@ -106,7 +106,7 @@ end
 **Notes**
 
 - It works by nudging the controller's `eyeHeight`, so it will fight the crouch script in
-  [03_player.md](03_player.md), which writes the same property. Use one or the other, or
+  [03_player.md](Player), which writes the same property. Use one or the other, or
   fold the crouch height into `baseEye`.
 
 ---

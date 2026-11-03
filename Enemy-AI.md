@@ -7,12 +7,19 @@ Both use the same small `Steer(dx, dz, dist, speed)` helper: it takes a directio
 plane and sets the horizontal velocity, keeping the current vertical velocity so gravity still
 works.
 
+`Steer` heads in a straight line, so these enemies get stuck behind pillars and corners. For an
+enemy that walks around obstacles, give it a [Pathfinder](Pathfinder) and replace the
+`Steer` calls with `entity.pathfinder:SetTarget(target)` (chase) and `entity.pathfinder:Stop()`
+(stand still), as in the [Pathfinder examples](Pathfinder#examples). For Doom's whole
+monster logic without writing it, noticing the player and deciding when to attack included, add a
+[Monster AI](Monster-AI) as well.
+
 ---
 
 ## Chase and attack
 
 **Attach to:** the enemy. Give it a `Collider` and, ideally, a `Rigidbody`. Assign the player as
-`target`. The player needs a `Health` script ([10_health_and_damage.md](10_health_and_damage.md))
+`target`. The player needs a `Health` script ([10_health_and_damage.md](Health-and-Damage))
 to take damage.
 
 A small state machine:

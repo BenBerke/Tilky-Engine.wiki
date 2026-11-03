@@ -1,0 +1,152 @@
+# Lua Script Examples
+
+Copy-paste-ready Lua scripts for Tilky. Every example is a complete script: drop it into your
+project's `Assets` folder (any sub-folder is fine), attach it in the inspector, and fill in
+its public fields.
+
+| File | What's inside |
+|------|---------------|
+| [01_hello_world.md](Hello-World) | Lifecycle functions, logging, timers |
+| [02_public_fields.md](Public-Fields) | Every `public` field type and how it shows up in the inspector |
+| [03_player.md](Player) | Crouch, double jump, speed zones, jump pads |
+| [04_entity_movement.md](Entity-Movement) | Patrol, orbit, bob & spin, follow, keyboard mover |
+| [05_doors.md](Door) | Automatic, use-key, locked, and switch-controlled doors |
+| [06_lifts_and_platforms.md](Lifts-and-Platforms) | Built-in floor/ceiling movement, lifts, call-button elevators, crushers, rising lava |
+| [07_lighting.md](Lighting) | Flicker, pulse, alarm strobe, day/night, light switch |
+| [08_walls_and_textures.md](Walls-and-Textures) | Scrolling textures, texture switches, color cycling |
+| [09_interaction.md](Interactions) | Look-and-press interaction, levers, hitscan weapon |
+| [10_health_and_damage.md](Health-and-Damage) | Health script, damage zones, calling other scripts |
+| [11_pickups.md](Pickups) | Health packs, coins, keys, a coin counter |
+| [12_enemy_ai.md](Enemy-AI) | Chase/attack state machine with line of sight, wandering |
+| [13_utilities.md](Utilities) | Timers, easing, event bus, respawner (no coroutines needed) |
+| [14_ui.md](UI) | HUD text, popup messages, pulsing UI |
+| [15_audio.md](Audio) | Footsteps, toggleable radio, sounds from sector scripts |
+| [16_camera_effects.md](Camera-Effects) | FOV kick, zoom, head bob, screen shake |
+| [17_level_flow.md](Level-Flow) | Teleporters, checkpoints, kill counters, level exit |
+| [18_debugging.md](Debugging) | Print helpers, raycast inspector, safe calls |
+
+---
+
+## How scripts work
+
+A script is attached either to an **Entity** (entity script) or to a **sector** (sector script).
+Each attachment gets its own private environment, so two copies of the same script never share
+variables.
+
+| Function | When it runs |
+|----------|--------------|
+| `OnEnable()` | When the script becomes active (before `Start` the first time) |
+| `Start()` | Once, the first time the script is active. All scripts already exist by now |
+| `Update()` | Every frame. Use `GameTime.deltaTime` (seconds) for anything time-based |
+| `FixedUpdate()` | On a fixed 60 Hz step. `GameTime.fixedDeltaTime` is the step length |
+| `OnDisable()` | When the script or its Entity is disabled |
+| `OnDestroy()` | When the script is torn down (`Destroy()`, a level change). Not when the game ends |
+
+Every function is optional. A runtime error inside any of them is printed in red to the in-game
+console and logged, and the script keeps running.
+
+### Globals available to every script
+
+| Name | What it is |
+|------|------------|
+| `entity` | The Entity this script is on. On a sector script it is an invalid placeholder (`entity.isValid == false`) |
+| `sector` | Sector scripts only: the sector the script is on. Its `MoveFloorToCeiling`/`MoveCeilingToFloor` (and `...OverTime`) move a floor or ceiling for you, see [06_lifts_and_platforms.md](Lifts-and-Platforms) |
+| `GameTime` | `deltaTime`, `fixedDeltaTime`, `osTime` (wall-clock seconds since 1970, UTC) |
+| `Input` | Keyboard and mouse: `GetKey(Key.E)`, `GetKeyDown`, `GetKeyUp`, `GetKeyName`, `GetMouseButton*`, `GetMousePosition` |
+| `Key` | Keyboard keys for `Input`: `Key.A`, `Key.Space`, `Key.LShift`, ... |
+| `Component` | Component types for `entity:AddComponent` / `RemoveComponent`: `Component.Sprite`, ... |
+| `Game` | `Raycast(...)`, `LoadLevel(name)`, `levelName`, `CreateEntity(isUIEntity? or entity)`, `FindEntity(name)`, `FindEntities(name)`, `FindEntitiesWithTag(tag)`, `GetEntity(id)`, `GetEntities()` |
+| `Debug` | `Print` (in-game console), `LogInfo`, `LogWarning`, `LogError`, `LogCritical` |
+| `mathT` | Everything in Lua's `math` (`Abs`, `Floor`, `Sin`, ...), constants (`Pi`, `Tau`, `Infinity`, ...), `Clamp`, `Lerp`, `SmoothDamp`, `MoveTowards`, angle helpers, random helpers and `Vector2*`/`Vector3*`/`Vector4*` functions. The script editor's autocomplete lists them all |
+| `Vector2`, `Vector3`, `Vector4` | Constructors: `Vector3(x, y, z)`. Support `+ - * /` (with a vector or a number), unary `-`, `==` and `tostring` |
+| `Global` | One table shared by **every** script. Kept across level changes, empty again each time the game starts |
+
+Only the Lua `base`, `math`, `table` and `string` libraries are loaded. There is **no** `os`, `io`,
+`require`, or `coroutine`. Do timing with a variable and `GameTime.deltaTime` (see
+[13_utilities.md](Utilities)).
+
+### Public fields
+
+A public field is a top-level variable declared with `public` and a type. The editor reads the
+declaration, so the script is never run just to build the UI:
+
+```lua
+public number speed = 30
+```
+
+Full syntax and all types are in [02_public_fields.md](Public-Fields).
+
+---
+
+## Conventions used by the engine
+
+- **Axes:** `x` and `z` are the ground plane, `y` is up. Sector vertices are `Vector2`, where the
+  vertex's `y` is the world `z`.
+- **Feet, not eyes:** `transform.position` is at an entity's feet. The player's camera sits
+  `playerController.eyeHeight` above it. `camera:GetEyePosition()` gives that point, and
+  `camera:Raycast()` shoots from it through the middle of the screen.
+- **Facing:** a camera with yaw `a` (degrees) looks along `x = sin(a)`, `z = cos(a)`. An entity
+  faces `transform.forward`, and `transform.right` / `transform.up` complete the set.
+- **Player and camera:** the player scripts assume the `Camera` component is on the same
+  Entity as the `PlayerController` (the usual setup), and log an error if it isn't. If your
+  camera lives on a separate Entity, add a public field such as
+  `public Camera playerCamera` to the script and use that instead of `entity.camera`.
+- **Lists are 1-based:** `sector:GetWall(1)` is the first wall.
+- **Colors:** wall, floor, ceiling, and sprite colors are `Vector4` in `0..1`. `sector.light` is a
+  `Vector3` in `0..255`.
+- **Speeds:** the default player walks at 46 units/s with an eye height of 12, so door heights of
+  ~40 and lift speeds of ~30-60 feel right.
+
+## Things that will bite you
+
+1. **Vectors in variables are copies.** `transform.position.y = 5` moves the entity, but
+   `local p = transform.position; p.y = 5` only changes `p`. Write it back:
+   ```lua
+   local p = transform.position
+   p.y = 5
+   transform.position = p
+   ```
+2. **Vector math makes new vectors.** `a + b`, `v * 2`, `v / 2` and `-v` work and return a new
+   vector, so `transform.position = transform.position + offset` is the way to move something.
+   `*` and `/` between two vectors work per component. Many older examples here still do the math
+   component by component, which works too.
+3. **Set public fields' values in `Start`, not at the top of the file.** The inspector's values are
+   applied *after* the file's top level runs, so top-level code only ever sees the inline default.
+4. **Calling into another script uses a colon and a `public function`.**
+   ```lua
+   -- In Health.lua
+   public function TakeDamage(amount) ... end
+
+   -- Anywhere else
+   target:GetScript("Health"):TakeDamage(10)
+   ```
+5. **Share state by mutating `Global`, never by replacing it.** `Global.keys = Global.keys or {}`
+   is fine. `Global = {}` only changes your own copy of the variable.
+6. **Sector scripts can't be reached with `GetScript`.** Only entity scripts can. Use the shared
+   `Global` table (or a public field on an entity) to talk to a sector script.
+7. **Setters can throw.** For example a sector's ceiling must stay above its floor. Wrap risky
+   writes in `pcall` (see [05_doors.md](Door)) so one bad value doesn't spam the console
+   every frame.
+8. **There is no `Instantiate`.** To get at other objects, use an `Entity` public field,
+   `Game.FindEntity("Name")`, `Game.FindEntitiesWithTag("Tag")`, `Game.Raycast`,
+   `sector:GetEntity(i)`, or the `Global` table. The `Find` calls go through every Entity in the
+   level, so call them in `Start` and keep the result instead of calling them every frame.
+9. **Tags are read-only from Lua.** Assign them in the editor, then test with `HasTag("Name")`.
+10. **`Entity:Destroy()` is deferred** to the end of the frame, so the object is still valid for
+    the rest of the current frame.
+11. **`Game.LoadLevel` is deferred** to the end of the frame, like `Destroy()`. Only the `Global`
+    table carries over to the new level. See [17_level_flow.md](Level-Flow).
+
+## How these examples were checked
+
+Every script in this folder was syntax-checked and executed for several hundred simulated frames
+against a strict mock of the bindings (any member that doesn't exist in the real API raises an
+error) on Lua 5.5. That catches typos and misuse of the API, but the scripts have **not** been
+played inside the engine itself, so expect to tune numbers (speeds, distances, heights) to your
+level's scale.
+
+Script blocks start with a header comment naming the suggested path and what it attaches to:
+
+```text
+-- Scripts/Doors/AutoDoor.lua (sector script)
+```

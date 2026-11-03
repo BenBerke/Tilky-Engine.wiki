@@ -295,7 +295,7 @@ end
 **Attach to:** a sector with a ceiling well above its floor (a corridor trap).
 
 The ceiling repeatedly slams down and rises again. Anything with a `Health` script standing under
-it takes damage while it's crushing (see [10_health_and_damage.md](10_health_and_damage.md)).
+it takes damage while it's crushing (see [10_health_and_damage.md](Health-and-Damage)).
 
 ```lua
 -- Scripts/Platforms/Crusher.lua (sector script)
@@ -403,7 +403,7 @@ end
 **Attach to:** the sector that floods. Its ceiling must be above `maxHeight`.
 
 After a delay the floor rises slowly to a maximum height. Combine with the damage zone from
-[10_health_and_damage.md](10_health_and_damage.md) on the same sector so the flood actually hurts.
+[10_health_and_damage.md](Health-and-Damage) on the same sector so the flood actually hurts.
 
 ```lua
 -- Scripts/Platforms/RisingFloor.lua (sector script)
