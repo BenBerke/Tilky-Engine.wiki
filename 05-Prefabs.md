@@ -31,26 +31,31 @@ Open the **Prefab Gallery** level and press **P** to walk around all of these.
 
 ### Enemies: `Prefabs/Enemies`
 
-From weakest to strongest, roughly:
+From weakest to strongest, roughly. The kit uses [Freedoom](https://freedoom.github.io/)'s art,
+so each enemy has its own name, but it plays the part of a monster from Doom or Doom II:
 
-| Enemy | Attack |
-|---|---|
-| **Zombie** | Rifle, from a distance |
-| **Shotgun Zombie** | Shotgun, hurts up close |
-| **Minigun Zombie** | Fast bullets |
-| **Serpentipede** | Claws and fireballs |
-| **Flesh Worm** | Bites, fast and tough |
-| **Stealth Worm** | Like the Flesh Worm, but hard to see |
-| **Deadflare** | Flies, and charges at you |
-| **Trilobite** | Flies, and spits fireballs |
-| **Hangman** | Fire that follows you |
-| **Combat Slug** | Three explosive shots at once |
-| **Technospider** | Plasma |
-| **Matribite** | Flies, and spits out Deadflares |
-| **Pain Bringer** | Tough, with claws and fireballs |
-| **Pain Lord** | The Pain Bringer's bigger cousin |
-| **Assault Tripod** | Boss. Fires rockets. |
-| **Large Technospider** | Boss. Fires a stream of bullets. |
+| Enemy | In Doom | Attack |
+|---|---|---|
+| **Zombie** | Zombieman | Rifle, from a distance |
+| **Shotgun Zombie** | Shotgun Guy | Shotgun, hurts up close |
+| **Minigun Zombie** | Heavy Weapon Dude / Chaingunner | Fast bullets |
+| **Sailor** | Wolfenstein SS | Bullets, like the Zombie but tougher |
+| **Serpentipede** | Imp | Claws and fireballs |
+| **Flesh Worm** | Demon / Pinky | Bites, fast and tough |
+| **Stealth Worm** | Spectre | Like the Flesh Worm, but hard to see |
+| **Deadflare** | Lost Soul | Flies, and charges at you |
+| **Trilobite** | Cacodemon | Flies, and spits fireballs |
+| **Hangman** | Revenant | Fire that follows you |
+| **Combat Slug** | Mancubus | Three explosive shots at once |
+| **Technospider** | Arachnotron | Plasma |
+| **Matribite** | Pain Elemental | Flies, and spits out Deadflares |
+| **Pain Bringer** | Hell Knight | Tough, with claws and fireballs |
+| **Pain Lord** | Baron of Hell | The Pain Bringer's bigger cousin |
+| **Necromancer** | Arch-Vile | Sets you on fire from afar, and brings dead enemies back to life |
+| **Assault Tripod** | Cyberdemon | Boss. Fires rockets. |
+| **Large Technospider** | Spider Mastermind | Boss. Fires a stream of bullets. |
+| **Captive Pod** | Commander Keen | Hangs from the ceiling and doesn't fight. When the last one in the level dies, the Lua signal **Captive Pods Freed** fires, for a door or anything else to listen for. |
+| **Boss Brain** | Icon of Sin | Doesn't fight. Killing it finishes the level. Pair it with a **Boss Spitter**, below. |
 
 Enemies wake when they see or hear you, and they can open doors.
 
@@ -83,6 +88,7 @@ These are what make a level into a game:
 | **Walk Over Trigger** | Walk through it to fire the event tag "Trigger 1" |
 | **Secret Spot** | Counts as a found secret when you step on it |
 | **Teleport Trigger** and **Teleport Destination** | Step on the trigger to go to the destination. See below. |
+| **Boss Spitter** and **Boss Target** | The Boss Brain's helpers. Once the Spitter sees you, it throws a cube at each Boss Target in turn, and every cube becomes a random monster. It stops when no Boss Brain is left. Put several Targets around your arena. |
 
 Switches are flat pictures that belong on a wall. After dragging one in, click **Snap to Wall** in its
 inspector and right-click the wall.
