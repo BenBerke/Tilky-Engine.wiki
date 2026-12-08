@@ -1,0 +1,118 @@
+# Rendering Settings
+
+How a level looks, apart from its textures and lights: how textures are filtered up close and far away, how
+the distance fades to dark, how much walls are shaded, the sky, and limits on particles, stains and gateways.
+
+They're in the **World Settings** panel, in the **Rendering** and **Sky** sections. **Each level has its own**, saved
+in the level file. A level made with **Create Level** starts with the defaults in the tables below, so to give
+several levels the same look, copy the numbers across.
+
+The fade, contrast, shading and sky show in the editor's 3D view straight away. A new **Texture Filtering
+Preset** is used when the level's textures are next loaded, for example when you press Play.
+
+## Rendering
+
+| Setting | Default | What it does |
+|---|---|---|
+| [**Texture Filtering Preset**](#texture-filtering-preset) | Pixel Art - Sharp | How textures are drawn when they're bigger or smaller on screen than their pixels. |
+| **Wall Contrast** | 16 | Makes corners easier to see in even light. Walls running along Z are this much brighter than their sector, walls along X this much darker, and angled walls in between. In sector light units (0-255). 0 to 64; 0 turns it off. |
+| **Distance Light Start** | 256 | How far from the camera, in units, surfaces start to get darker. Everything closer is at full light. |
+| **Distance Light End** | 1536 | How far from the camera surfaces reach their darkest. Keep it above Start: if it isn't, the renderer uses Start + 1. |
+| **Distance Light Darkest** | 0.18 | How dark the farthest surfaces get. 0 is black, 1 turns the distance fade off. |
+| **Wall Edge Shading** | 0.28 | How much walls darken toward their edges, like a soft shadow in the corners. 0 turns it off, so walls (and secret doors) join without a seam; 1 makes the very edge black. |
+| **Max Particles** | 2048 | How many [Particle Emitter](Particle-Emitter) particles can exist at once. Past this, the oldest are removed. |
+| **Max Stains** | 256 | How many stains (blood, bullet holes, scorch marks) can exist at once. Past this, the oldest are removed. |
+| **Gateway Depth** | 2 | How many [gateways](Wall) deep a view goes. 1 shows through a gateway, but not through another gateway seen in it. Openings past the limit are drawn black. 0 draws every gateway black. Up to 8. |
+
+### The distance fade
+
+The three **Distance Light** settings together make far-away things fade into the dark, which does a lot to make a
+level feel like Doom. A sector's own light is the starting point: a surface at the **Start** distance has its
+sector's light, and one at the **End** distance or further has that light times **Darkest**.
+
+| For | Start | End | Darkest |
+|---|---|---|---|
+| A new level (the defaults) | 256 | 1536 | 0.18 |
+| The Classic FPS Kit's indoor levels | 32 | 380 | 0.2 |
+| No fade at all | | | 1 |
+
+### Texture Filtering Preset
+
+A texture is rarely drawn at exactly its own size: up close one texture pixel covers many screen pixels, far away
+many texture pixels share one screen pixel. The preset decides how both cases are drawn.
+
+| Preset | Up close | Far away | Good for |
+|---|---|---|---|
+| **Pixel Art - Sharp** (default) | Sharp pixels | Sharp, no mipmaps | The crisp look of the original Doom. Far floors can shimmer and show moiré patterns when you move. |
+| **Pixel Art - Reduced Moire** | Sharp pixels | Smaller copies of the texture, picked one at a time | Sharp pixels with much less shimmering. The switch between copies can show as a line on long floors. |
+| **Pixel Art - Smooth Distance** | Sharp pixels | Smaller copies, blended | Sharp pixels close up, smooth in the distance, without the lines. |
+| **Realistic** | Smooth (blended) | Smaller copies, blended | High-resolution, realistic textures. |
+| **PS1-Style Retro** | Sharp pixels | Smaller copies, blended | Draws the same as Pixel Art - Smooth Distance today. |
+| **Low-Resolution Soft** | Smooth (blended) | Smaller copies, blended | Draws the same as Realistic today. The soft, blurry look of some Nintendo 64 games. |
+| **Custom** | | | Every sampler setting by hand. See below. |
+
+The "smaller copies" are *mipmaps*: the engine makes half-size, quarter-size and smaller versions of each texture,
+and uses a small one for a surface that's far away. That's what stops the shimmering.
+
+The preset is used for walls, floors, ceilings, sprites and models alike.
+
+#### Custom
+
+Picking **Custom** shows the sampler settings themselves. Their tooltips explain each one.
+
+| Setting | What it does |
+|---|---|
+| **Generate Mipmaps** | Makes the smaller copies. Without them, **Mipmap Mode** has nothing to pick from. |
+| **Magnification Filter** | Up close: Nearest keeps sharp pixels, Linear blends them. |
+| **Minification Filter** | Far away: Nearest or Linear, the same way. |
+| **Mipmap Mode** | None never uses the smaller copies, Nearest picks the closest one, Linear blends the two closest. |
+| **Wrap U**, **Wrap V**, **Wrap W** | What a texture shows past its edge: Repeat, Mirrored Repeat, Clamp to Edge, Clamp to Border or Mirror Once, then Clamp. |
+| **Anisotropic Filtering** | Keeps textures seen at a steep angle, such as long floors, sharper. 1x is off. Limited by the graphics card. |
+| **Mipmap Bias** | Negative keeps textures sharp for longer, positive blurs them sooner. |
+| **Min Mipmap Level**, **Max Mipmap Level** | The most and least detailed copies that may be used. 0 is the full texture. |
+
+Under them, a section for the project's renderer only:
+
+- **OpenGL:** **Base Level**, **Max Level**, **Border Color** and **Compare Mode**.
+- **Vulkan:** **Compare**, **Compare Function**, **Border Color** and **Unnormalized Coordinates**.
+
+Switching the project to the other renderer resets that section.
+
+> **Custom isn't drawn yet.** The settings are saved with the level, but the renderer doesn't use them today: a
+> level set to Custom is drawn like **Pixel Art - Sharp**. Pick one of the presets to change how textures look.
+
+## Sky
+
+The sky is drawn wherever no wall, floor, ceiling or sprite covers the screen. To open a ceiling to it, make the
+ceiling see-through (alpha 0 in its color). Scripts can change all of these while the game runs, with
+[`Game.Sky`](Game#sky).
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Sky Mode** | Equirectangular | How the picture wraps around the camera. See below. |
+| **Sky Texture** | none | The picture, for Equirectangular and Cylinder. Without one, the Fallback Color shows. |
+| **Right**, **Left**, **Up**, **Down**, **Front**, **Back** | none | The six pictures, for Cubemap. All six are needed, or the Fallback Color shows. |
+| **Sky Rotation** | 0 | Turns the sky, in degrees, the same way as turning the camera. |
+| **Sky Rotation Speed** | 0 | Degrees a second the sky keeps turning while the game runs. The editor view doesn't spin. |
+| **Horizon Offset** | 0 | Moves the horizon up (positive) or down, in degrees. |
+| **Sky Tint** | white | Multiplies the picture's colours. White leaves it as it is. |
+| **Fallback Color** | dark grey (45, 45, 45) | Shown when there's no usable picture, and through see-through parts of it. |
+
+| Sky Mode | Pictures | Looks like |
+|---|---|---|
+| **Cylinder** | One strip | Doom's sky. The strip repeats every 90 degrees (a 256 pixel wide picture) on a cylinder around the camera, so it stays put when you look up and down. |
+| **Equirectangular** | One 2:1 panorama | A sphere around the camera. The middle of the picture faces Front (+Z). |
+| **Cubemap** | Six squares | A cube around the camera. Each face is seen from inside: Up has Front along its bottom edge, Down has Front along its top edge. |
+
+## Related settings elsewhere
+
+These aren't per level, but change how the game is drawn too.
+
+| Setting | Where | What it does |
+|---|---|---|
+| **Switch Renderer** | **Project** menu | The graphics API the editor and Play draw with: **OpenGL** (works on nearly every computer) or **Vulkan** (needs Vulkan 1.3; where it can't start, OpenGL is used). Saved in the project. The editor restarts to switch, saving the level first. |
+| Renderer of the exported game | Asked when you **Export** | The same choice, for the exported game. Vulkan falls back to OpenGL if it fails. A macOS export always uses Vulkan. |
+| **Vsync** | **Engine Settings** | Frame pacing in Play and the runtime editor. **Vsync** locks to the monitor's refresh rate, **Adaptive Vsync** does too but doesn't wait for a late frame, **Off** is uncapped. Applies from the next Play. |
+| **Post Shaders**, **Vertex Shader** | **Project Settings > Default Assets** | The [shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Shaders.md) every level starts with. |
+| Post shaders, the vertex shader, fullbright | Lua, while the game runs | The [Renderer](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Renderer.md) table. |
+| Camera FOV, near and far plane | The [Camera](Camera) component | How wide the view is and how near and far it draws. |
