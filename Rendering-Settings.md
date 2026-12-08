@@ -7,8 +7,7 @@ They're in the **World Settings** panel, in the **Rendering** and **Sky** sectio
 in the level file. A level made with **Create Level** starts with the defaults in the tables below, so to give
 several levels the same look, copy the numbers across.
 
-The fade, contrast, shading and sky show in the editor's 3D view straight away. A new **Texture Filtering
-Preset** is used when the level's textures are next loaded, for example when you press Play.
+Every change shows in the editor's 3D view straight away, and in Play.
 
 ## Rendering
 
@@ -47,39 +46,43 @@ many texture pixels share one screen pixel. The preset decides how both cases ar
 | **Pixel Art - Reduced Moire** | Sharp pixels | Smaller copies of the texture, picked one at a time | Sharp pixels with much less shimmering. The switch between copies can show as a line on long floors. |
 | **Pixel Art - Smooth Distance** | Sharp pixels | Smaller copies, blended | Sharp pixels close up, smooth in the distance, without the lines. |
 | **Realistic** | Smooth (blended) | Smaller copies, blended | High-resolution, realistic textures. |
-| **PS1-Style Retro** | Sharp pixels | Smaller copies, blended | Draws the same as Pixel Art - Smooth Distance today. |
-| **Low-Resolution Soft** | Smooth (blended) | Smaller copies, blended | Draws the same as Realistic today. The soft, blurry look of some Nintendo 64 games. |
-| **Custom** | | | Every sampler setting by hand. See below. |
+| **Custom** | Your choice | Your choice | Every setting by hand. See below. |
 
 The "smaller copies" are *mipmaps*: the engine makes half-size, quarter-size and smaller versions of each texture,
 and uses a small one for a surface that's far away. That's what stops the shimmering.
 
 The preset is used for walls, floors, ceilings, sprites and models alike.
 
+Older versions also had **PS1-Style Retro** and **Low-Resolution Soft**. They drew exactly like Pixel Art - Smooth
+Distance and Realistic, so they were removed. A level saved with one of them opens with its twin and looks the same.
+
 #### Custom
 
-Picking **Custom** shows the sampler settings themselves. Their tooltips explain each one.
+Picking **Custom** shows the settings themselves. They start as Pixel Art - Smooth Distance: sharp pixels, blended
+smaller copies.
 
 | Setting | What it does |
 |---|---|
-| **Generate Mipmaps** | Makes the smaller copies. Without them, **Mipmap Mode** has nothing to pick from. |
-| **Magnification Filter** | Up close: Nearest keeps sharp pixels, Linear blends them. |
-| **Minification Filter** | Far away: Nearest or Linear, the same way. |
-| **Mipmap Mode** | None never uses the smaller copies, Nearest picks the closest one, Linear blends the two closest. |
-| **Wrap U**, **Wrap V**, **Wrap W** | What a texture shows past its edge: Repeat, Mirrored Repeat, Clamp to Edge, Clamp to Border or Mirror Once, then Clamp. |
-| **Anisotropic Filtering** | Keeps textures seen at a steep angle, such as long floors, sharper. 1x is off. Limited by the graphics card. |
-| **Mipmap Bias** | Negative keeps textures sharp for longer, positive blurs them sooner. |
+| **Generate Mipmaps** | Makes the smaller copies. Off draws only the full-size texture, whatever **Mipmap Mode** says. |
+| **Magnification Filter** | Up close: **Nearest** keeps sharp pixels, **Linear** blends them. |
+| **Minification Filter** | Far away: **Nearest** or **Linear**, the same way. |
+| **Mipmap Mode** | **None** never uses the smaller copies, **Nearest** picks the closest one, **Linear** blends the two closest. |
+| **Wrap U**, **Wrap V** | **Models only.** What a model's texture shows past its edge: Repeat, Mirrored Repeat, Clamp to Edge, Clamp to Border or Mirror Once, then Clamp. Walls, floors, ceilings and sprites always tile, whatever these say. |
+| **Anisotropic Filtering** | Keeps textures seen at a steep angle, such as long floors, sharp in the distance. 1x is off. Limited by the graphics card. |
+| **Mipmap Bias** | Negative keeps textures sharp for longer, positive blurs them sooner. Has no effect on macOS. |
 | **Min Mipmap Level**, **Max Mipmap Level** | The most and least detailed copies that may be used. 0 is the full texture. |
 
 Under them, a section for the project's renderer only:
 
-- **OpenGL:** **Base Level**, **Max Level**, **Border Color** and **Compare Mode**.
-- **Vulkan:** **Compare**, **Compare Function**, **Border Color** and **Unnormalized Coordinates**.
+- **OpenGL:** **Base Level** and **Max Level** (the first and last copy the texture has), and **Border Color**.
+- **Vulkan:** **Border Color**: transparent black, opaque black or opaque white.
 
-Switching the project to the other renderer resets that section.
+The border colour is what a model shows past its texture's edge when a Wrap is **Clamp to Border**. Switching the
+project to the other renderer resets this section.
 
-> **Custom isn't drawn yet.** The settings are saved with the level, but the renderer doesn't use them today: a
-> level set to Custom is drawn like **Pixel Art - Sharp**. Pick one of the presets to change how textures look.
+**To match a preset**, set Custom the same way and it draws exactly like it. Realistic is Linear, Linear, Linear
+with mipmaps; Pixel Art - Sharp is Nearest, Nearest, None. Then change one thing, such as Anisotropic Filtering 16x
+for sharp, smooth far floors.
 
 ## Sky
 

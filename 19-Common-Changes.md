@@ -14,17 +14,14 @@ Most recipes change a field on a prefab or a UI layout:
 3. Every copy of the prefab in every level follows, unless that copy has its own override
    (see [Prefabs](05-Prefabs)).
 
-A few recipes change a line in a script. Double-click the script in the Asset Browser to open it in the script
-editor, change the line, and save with **Ctrl+S**. The change applies to every level.
-
 Every number used below is described in full on [Tune the feel](18-Tune-The-Feel).
 
 ## Quick list
 
 | I want to... | Do this |
 |---|---|
-| [Remove grenades](#remove-grenades) | One script line, then hide the HUD counter |
-| [Remove the kick](#remove-the-kick) | One script line |
+| [Remove grenades](#remove-grenades) | Untick **QuickActions > Can Throw Grenades** on the Player prefab |
+| [Remove the kick](#remove-the-kick) | Untick **QuickActions > Can Kick** on the Player prefab |
 | Change the kick or grenade key | **QuickActions** script on the Player prefab: **Kick Key** (F), **Grenade Key** (G) |
 | [Remove screen shake](#remove-screen-shake-and-recoil) | **ViewFeel > Shake Degrees** to 0 |
 | [Remove recoil](#remove-screen-shake-and-recoil) | **ViewFeel > Max Kick** to 0 |
@@ -46,58 +43,32 @@ Every number used below is described in full on [Tune the feel](18-Tune-The-Feel
 
 ## Remove grenades
 
-Grenades come from the **QuickActions** script, which also does the kick, so the script stays and one line in it
-changes.
+**Where:** `Prefabs/Player/Player.prefab`, the **QuickActions** script.
 
-1. Open `Scripts/Player/QuickActions.lua`.
-2. Near the bottom, find this line:
+Untick **Can Throw Grenades**. G then does nothing, and the grenade counter on the HUD (the **Grenade Icon**,
+**Grenades Number** and the two **Grenades Digit** pictures) is hidden for you.
 
-   ```lua
-   if Input.GetKeyDown(grenadeKey) and throwWait <= 0 then
-   ```
+Two things are left for you to tidy, if you like:
 
-3. Put `false and` in front of the test, so it can never be true:
-
-   ```lua
-   if false and Input.GetKeyDown(grenadeKey) and throwWait <= 0 then
-   ```
-
-4. Save. Pressing G now does nothing.
-
-Then tidy up what's left of them:
-
-- **The HUD counter.** Open `UI Layouts/HUD.uilayout`, click **Grenade Icon**, **Grenades Digit 1** and
-  **Grenades Digit 2** in the hierarchy, and untick each one's enabled box at the top of the inspector.
 - **The pickups.** Delete any **Grenade** and **Grenade Box** pickups from your levels (they live in
-  `Prefabs/Pickups/Ammo`). The Backpack still adds one grenade, which now does nothing, so you can leave it.
-- **The starting grenades.** Optional: on the Player prefab, set the **Pistol Start** row for `Grenades` to 0.
+  `Prefabs/Pickups/Ammo`). Picking one up would still add to `Grenades`, which now does nothing. The Backpack
+  adds one grenade too, which is harmless, so you can leave it.
+- **The starting grenades.** On the Player prefab, set the **Pistol Start** row for `Grenades` to 0.
 
-To bring grenades back, remove the `false and` again and tick the HUD entities.
+To bring grenades back, tick **Can Throw Grenades** again.
+
+A script can switch it while the game runs, for example to give the player grenades from level 3 on:
+
+```lua
+entity:GetScript("QuickActions").canThrowGrenades = true
+```
 
 ## Remove the kick
 
-Same script, the line above the grenade one:
+**Where:** `Prefabs/Player/Player.prefab`, the **QuickActions** script.
 
-1. Open `Scripts/Player/QuickActions.lua`.
-2. Find:
-
-   ```lua
-   if Input.GetKeyDown(kickKey) and kickWait <= 0 then
-   ```
-
-3. Change it to:
-
-   ```lua
-   if false and Input.GetKeyDown(kickKey) and kickWait <= 0 then
-   ```
-
-4. Save. Pressing F now does nothing.
-
-Explosive Barrels can still be shot. They just can't be kicked into a crowd any more.
-
-**To remove both the kick and grenades,** you can instead remove the **QuickActions** component from the Player
-prefab (its **⋮** menu, then **Remove**), and hide the grenade HUD entities as above. Keep in mind that's harder
-to undo later than the one-line change.
+Untick **Can Kick**. F then does nothing. Explosive Barrels can still be shot, they just can't be kicked into a
+crowd any more. A script can switch it with `canKick`, the same way as grenades above.
 
 ## Remove screen shake and recoil
 
