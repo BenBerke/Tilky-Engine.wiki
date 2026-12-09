@@ -33,7 +33,7 @@ The file's settings:
 |---|---|---|
 | **Frames per second** | `10` | How long each frame shows, unless it has its own duration. |
 | **Loop mode** | Loop | **Once** stops on the last frame. **Loop** starts over. **Ping-pong** plays forward, then backward, and repeats. |
-| **Play on start** | on | Starts playing when the level starts. Otherwise a script starts it with `Play()`. |
+| **Play on start** | on | Starts playing when the level starts, or, for an entity spawned during play (a Spawn Prefab dispatch or `Game.CreateEntity`), when it appears. A script that calls `Play`, `Pause`, `Stop`, `SetFrame` or sets `flipbookFileName` before then decides instead. Off: a script starts it with `Play()`. |
 
 ### Directions
 
@@ -216,7 +216,7 @@ end
 ```lua
 -- Scripts/Flipbooks/Attack.lua
 -- attackAnim is a Once flipbook. Its "strike" frame calls DealDamage.
--- The target needs the Health script from the Health and Damage page.
+-- The target needs the Health script from docs/scripts/10_health_and_damage.md.
 public FlipbookAsset attackAnim = nil
 public FlipbookAsset idleAnim = nil
 public Entity target = nil

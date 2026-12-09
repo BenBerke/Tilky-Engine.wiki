@@ -32,6 +32,7 @@ end
 | [`SetVariable(name, value)`](#getvariable-and-setvariable) | | Changes an event variable. |
 | [`LoadLevel(levelName)`](#loadlevel) | | Switches to another level at the end of this frame. |
 | [`LoadNextLevel()`](#loadnextlevel) | | Switches to the next level in the project's order at the end of this frame. |
+| [`Levels()`](#levels) | table | Every level in Project Settings > Levels, in order. |
 | [`RestartLevel()`](#restartlevel) | | Loads the current level again at the end of this frame. |
 | [`Pause()`](#pause) | | Stops game time and frees the cursor, for a pause menu. |
 | [`Quit()`](#quit) | | Ends the game at the end of this frame. |
@@ -40,6 +41,9 @@ end
 |---|---|---|---|
 | [`levelName`](#levelname) | string | read-only | The current level's name. |
 | [`nextLevelName`](#nextlevelname) | string | read-only | The level `LoadNextLevel` would switch to. |
+| [`levelIndex`](#levelindex) | integer or nil | read-only | The current level's place in the level list. |
+| [`isEditor`](#iseditor-and-isexported) | boolean | read-only | True while the game runs inside the editor. |
+| [`isExported`](#iseditor-and-isexported) | boolean | read-only | True in an exported game. |
 | [`MessageBox`](#messagebox) | table | read-only | The level's message box: show text in it, change how it looks. |
 | [`Sky`](#sky) | table | read-only | The level's sky: its image, rotation and colours. |
 
@@ -289,15 +293,16 @@ nothing within `length`, the result is `nil`. Otherwise it is a table:
 
 | Field | Type | |
 |---|---|---|
-| `type` | string | `"Entity"`, `"Wall"`, `"SectorFloor"` or `"SectorCeiling"`. |
-| `typeID` | integer | The same as a number: `1` Entity, `2` Wall, `3` SectorFloor, `4` SectorCeiling. |
+| `type` | string | `"Entity"`, `"Wall"`, `"SectorFloor"`, `"SectorCeiling"` or `"Linedef"` (a linedef with **Blocks Rays**). |
+| `typeID` | integer | The same as a number: `1` Entity, `2` Wall, `3` SectorFloor, `4` SectorCeiling, `5` Linedef. |
 | `position` | `Vector3` | The point that was hit. |
 | `distance` | number | From `origin` to `position`. |
 | `normal` | `Vector3` | Length 1, facing back toward the ray. Tilted on a slope. For an entity it's straight back along the ray. |
 | `entity` | `Entity` or `nil` | Set when an entity was hit. |
 | `wall` | [`Wall`](Wall) or `nil` | Set when a wall was hit. |
 | `sector` | [`Sector`](Sector) or `nil` | Set when a floor or ceiling was hit. |
-| `entityID`, `wallID`, `sectorID` | integer | The IDs of the above. When nothing of that kind was hit, they hold a large invalid number, so test `hit.entity ~= nil` rather than the ID. |
+| `floorIndex` | integer or `nil` | Which of the sector's floors (1-based) the hit floor or ceiling belongs to, for `sector:HasTag(tag, hit.floorIndex)`. |
+| `entityID`, `wallID`, `sectorID`, `linedefID` | integer | The IDs of the above (linedefs have only the ID). When nothing of that kind was hit, they hold a large invalid number, so test `hit.entity ~= nil` rather than the ID. |
 
 ### What the ray can hit
 
@@ -313,7 +318,7 @@ nothing within `length`, the result is `nil`. Otherwise it is a table:
     invisible markers, so `true` is usually what you want.
 
 For a ray from a camera through the crosshair, use
-[`camera:Raycast([length], [requireCollider])`](Camera.md#scripting). It starts at the eye
+[`camera:Raycast([length], [requireCollider])`](Camera#scripting). It starts at the eye
 (`transform.position` is at the **feet**), follows the camera's current `yaw` and `pitch`, ignores
 the camera's own entity, and returns the same table. `camera:ScreenToRay(x, y)` gives the
 `origin, direction` for any other point on screen.
@@ -670,9 +675,13 @@ Switches to the level after the current one in **Project Settings > Levels**, th
 one level, that restarts it. The **Load Level** dispatch does the same with its level set to
 **(Next Level)**.
 
-The list is the project's level order: drag a row to move it. The game opens the top level, new
-levels join the bottom, and renaming a level keeps its place. A level loaded by name carries on
-from wherever it is in the list.
+The list is the project's level order. Drag a level into it from the Asset Browser, and drag a row
+to move it. The game opens the top level, and renaming a level keeps its place. A new level isn't
+in the list until you drag it in, and exporting needs at least one level there.
+
+A level that's not in the list still ships with the game and still loads by name. From one,
+`LoadNextLevel` goes to the top of the list. A level loaded by name carries on from wherever it is
+in the list.
 
 ```lua
 -- Scripts/Flow/Exit.lua (trigger at the end of the level)
@@ -785,6 +794,63 @@ Game.nextLevelName   -- "Level3"
 The level [`Game.LoadNextLevel`](#loadnextlevel) would switch to. On the last level that's the first
 one. It looks through the `Assets` folder each time, so read it when you need it, not every frame.
 Assigning to it raises an error.
+
+---
+
+## levelIndex
+
+```lua
+Game.levelIndex   -- 2
+```
+
+The current level's place in Project Settings > Levels, counting from 1. It is `nil` when the
+current level isn't in that list. Like `nextLevelName`, it looks through the `Assets` folder each
+time. Assigning to it raises an error.
+
+---
+
+## Levels
+
+```lua
+local levels = Game.Levels()
+print(#levels .. " levels")
+
+for _, level in ipairs(levels) do
+    print(level.index, level.name, level.path, level.isCurrent)
+end
+
+levels[3]:Load()   -- same as Game.LoadLevel(levels[3].name)
+```
+
+Returns the levels in Project Settings > Levels, in that order, as a list of tables. Levels that
+are not in the list are left out, even though they are still exported. Each call builds a new list
+and looks through the `Assets` folder, so keep the result instead of calling it every frame.
+
+| Field | Type | |
+|---|---|---|
+| `name` | string | The file name without `.bson`, as `LoadLevel` takes it. |
+| `index` | integer | Its place in the list, counting from 1. |
+| `path` | string | The file's path inside `Assets` without `.bson`, e.g. `"Levels/Episode 1/E1M1"`. |
+| `isCurrent` | boolean | `true` for the level that is playing now. |
+| `Load()` | method | Switches to this level at the end of this frame. |
+
+---
+
+## isEditor and isExported
+
+```lua
+if Game.isEditor then
+    Debug.Print("Testing in the editor")
+end
+```
+
+`Game.isEditor` is true while the game runs inside the editor (Play, or the Scene view) and false in
+an exported game. `Game.isExported` is always the opposite. Use them for things only you should get
+while testing, such as cheats or a debug overlay. Assigning to either raises an error.
+
+Code behind `if Game.isEditor` still ships in the exported game; it just doesn't run there. To leave
+it out of the game entirely, put it between `@editor` and `@end` instead. See
+[Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md).
 
 ---
 

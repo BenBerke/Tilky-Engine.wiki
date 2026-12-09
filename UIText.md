@@ -192,4 +192,4 @@ function Update()
 end
 ```
 
-More HUD scripts are in [UI](UI).
+More HUD scripts are in [`docs/scripts/14_ui.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/14_ui.md).

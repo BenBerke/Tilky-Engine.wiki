@@ -30,6 +30,7 @@ Almost nothing in the HUD runs by itself. Each piece watches a variable.
 | **Hurt Flash** | A full-screen color, see below |
 | **Pickup Flash** | The same. Pickups call it directly. |
 | **Radiation Suit Tint** | **Condition Met** on `RadSuit` |
+| **Vision Goggles Tint** | **Condition Met** on `LightAmp`. The goggles' full light is the player's **Powerups** script. |
 
 ### Change the flashes
 
@@ -153,6 +154,7 @@ The easiest way is to duplicate the closest one.
 | **GoreSetting** | The Options menu's Gore row, above |
 | **IntermissionTally** | Counts up the kills, items, secrets and time, using the `Tally...` variables |
 | **RestartLevel** | Has one function, `RestartThisLevel`, for buttons to call |
+| **LevelSelect** | The main menu's level picker: one level from **Project Settings > Levels** at a time, with arrows. **Hidden Levels** (names split by commas), **Short Names** ("Level 1 - Outpost" shows as OUTPOST), **Wrap Around**, and the text's size and colours |
 | **Face** | **Health Variable**, **Invulnerable Variable** and **Picture Folder**. Put your own faces in the same folder structure. |
 
 ---

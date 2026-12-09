@@ -226,5 +226,5 @@ Every field in the tables with a Lua name can be read and written. Negative numb
 
 Callbacks, on every enabled script of the entity:
 [`OnTargetSpotted(target)`, `OnTargetLost()`, `OnMeleeReady(target)`, `OnMissileReady(target)`,
-`OnPain(attacker)`, `OnActive()` and `OnDeath(attacker)`](CallbackFunctions.md#monster-ai-callbacks). A `Wake` from a
+`OnPain(attacker)`, `OnActive()` and `OnDeath(attacker)`](Callback-Functions#monster-ai-callbacks). A `Wake` from a
 script's `Start` reports on the first frame, once the level has fully started.

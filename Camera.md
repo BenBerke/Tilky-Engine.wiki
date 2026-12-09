@@ -84,15 +84,22 @@ camera, facing where it looks, so you hear from where you see.
 ### Smooth stepping
 
 When a physics body walks up a step, physics lifts it onto the step in a single frame. Without
-smoothing, the view would jump up. With **Smooth Stepping** on, the view glides up to the new
-height instead, and does the same when stepping down.
+smoothing, the view would jump up. With **Smooth Stepping** on, the view moves the way Doom's does:
 
-- It only applies to a camera whose entity has a [Collider](Collider) with a **Step Size**
-  above 0 and a grounded [Rigidbody](Rigidbody), which is how a player is normally set up.
-- **Smoothing Strength** sets how fast the view catches up. Each second it closes about
-  `1 - e^(-strength)` of the remaining gap, so `1` is a slow, floaty glide, `10` is quick and `20`
-  and above is nearly instant.
-- Jumping and falling are never smoothed. Only step changes are.
+- **Up a step**, the view starts where it was and rises back to the eye, quickly at first and
+  speeding up: a 24-unit step takes about a fifth of a second. Climbing stairs fast, the view is
+  never more than half the **Eye Height** below the body (Doom's limit), so it can't fall behind.
+- **Down a step**, nothing is smoothed: as in Doom, the body walks off the edge and falls onto the
+  lower step under gravity, and the view goes with it.
+- **Landing hard** (falling faster than 8 Doom tics of the level's **Gravity**, about 280 units a
+  second at Doom's gravity), the view squats like Doom's: it dips at an eighth of the landing speed,
+  never below half the **Eye Height**, then rises back the same way it does after a step up.
+- It only applies to a camera whose entity has a [Rigidbody](Rigidbody) and a
+  [Collider](Collider) with a **Step Height** above 0, which is how a player is normally set up.
+- **Smoothing Speed** plays that motion faster or slower: `1` is Doom's speed, `2` twice as fast,
+  `0.5` half as fast.
+- Walking up and down slopes, riding lifts, jumping, falling and teleporting are never smoothed.
+  Only steps up and hard landings are.
 
 ## In the editor
 
@@ -102,9 +109,9 @@ height instead, and does the same when stepping down.
 | **FOV** | `fov` | `90` | Vertical field of view, degrees. |
 | **Aspect Ratio** | `aspectRatio` | `1.75` | Overwritten from the window size while playing. |
 | **Near Plane** | `nearPlane` | `0.1` | |
-| **Far Plane** | `farPlane` | `10000` | |
+| **Far Plane** | `farPlane` | `32768` | |
 | **Smooth Stepping** | | on | Editor only. |
-| **Smoothing Strength** | | `1` | Editor only. |
+| **Smoothing Speed** | | `1` | Editor only. `1` is Doom's speed. |
 
 `yaw` and `pitch` aren't shown in the inspector. They start at `0` (looking along +z, level) unless
 a script sets them.
@@ -300,4 +307,4 @@ end
 ```
 
 More camera effects (FOV kick, head bob) are in
-[Camera Effects](Camera-Effects).
+[`docs/scripts/16_camera_effects.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/16_camera_effects.md).

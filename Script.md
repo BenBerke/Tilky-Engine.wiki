@@ -67,6 +67,12 @@ script's switch through a [Behaviour reference](#behaviour-references): `behavio
   form, not your `.lua` source. A script with a mistake in it stops the export and is listed in its
   output.
 
+### Editor-only code
+
+Lines between `@editor` and `@end` only exist in the editor; the exported game doesn't have them.
+`@export` ... `@end` is the opposite, and `@define NAME VALUE` gives a value a name. See
+[Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md).
+
 ## Public fields
 
 A public field is a top-level variable the inspector can edit. Declare it with `public`, its
@@ -317,4 +323,4 @@ Remember to mutate `Global` (`Global.x = ...`) rather than replace it (`Global =
 would only change your own script's copy of the variable.
 
 For a fuller event bus, timers and other helpers, see
-[Utilities](Utilities).
+[`docs/scripts/13_utilities.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/13_utilities.md).

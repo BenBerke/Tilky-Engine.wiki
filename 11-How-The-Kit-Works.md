@@ -31,7 +31,7 @@ Everything is in your project's `Assets` folder.
 
 | Folder | What's in it |
 |---|---|
-| `Levels` | The menu, the Prefab Gallery, Blank Base Level and the four example levels |
+| `Levels` | The menu, the Prefab Gallery, Blank Base Level, the Gateway Showcase and the four example levels |
 | `Prefabs/Player` | The player. Most of the game's rules are in here. |
 | `Prefabs/Enemies` | One prefab for each enemy |
 | `Prefabs/Projectiles` | Fireballs, rockets, plasma and grenades |
@@ -39,12 +39,22 @@ Everything is in your project's `Assets` folder.
 | `Prefabs/Weapons/In Hand` | The weapons you hold, which do the shooting |
 | `Prefabs/Weapons/Pickups` | The weapons lying on the floor, which give you the one in your hands |
 | `Prefabs/Pickups` | Ammo, health, armor, keys and powerups |
-| `Prefabs/Level Logic` | Switches, triggers, secrets and teleporters |
+| `Prefabs/Decorations` | Torches, pillars, trees, lamps, gore and other scenery |
+| `Prefabs/Level Logic` | Switches, triggers and teleporters |
+| `Presets` | Floor presets: Toxic Floor, Nukage, Lava, and Secret. Sector preset: Crusher |
 | `UI Layouts` | The HUD and all the menu screens |
 | `Scripts` | The kit's Lua scripts, for the few jobs dispatches can't do |
 | `Animations` | Flipbooks: the animation frames for enemies and weapons |
-| `Sprites`, `Textures`, `Sounds`, `Music`, `UI`, `Fonts` | Art and audio |
+| `Textures` | Wall and floor pictures, sorted by kind: `Doors`, `Switches`, `Lights`, `Technology`, `Metal`, `Wood`, `Crates`, `Brick`, `Stone`, `Nature`, `Hell`, `Liquids`, `Steps`, `Floors`, `Ceilings`, `Teleporters`, `Sky` |
+| `Sprites`, `Sounds`, `Music`, `UI`, `Fonts` | Art and audio |
 | `Freedoom` | The licence for the art, which must stay with your game if you use that art |
+
+Pickups, weapon pickups and decorations stay on the floor by themselves: their Transform's
+**Height Mode** (under the Snap to Wall button) is **Floor**. They ride lifts, follow a floor you
+raise or lower, and land on the floor when an enemy drops them. The **Hanging** decorations
+use **Ceiling** instead, so they hang from the ceiling above them. Decorations have no Rigidbody,
+because a Rigidbody would decide their height instead; the solid ones still block you with their
+Collider. See [Transform](Transform#height-mode).
 
 ## The variables
 
@@ -61,13 +71,14 @@ value from one level to the next.
 | `HasBackpack` | 1 if you found a backpack, which doubles the ammo you can carry |
 | `GoreLevel` | The Options menu's Gore setting: 0 is off, 1 is normal, and 2 is extra |
 | `HasRedKey`, `HasBlueKey`, `HasYellowKey` | 1 if you hold that key. The HUD uses these for its icons. |
-| `Berserk`, `Invulnerable`, `RadSuit` | 1 while you have that powerup |
+| `Berserk`, `Invulnerable`, `RadSuit`, `Invisible`, `LightAmp` | 1 while you have that powerup (`LightAmp` is the Vision Goggles) |
 | `Kills`, `Items`, `Secrets` | What you've done on this level |
 | `TotalKills`, `TotalItems`, `TotalSecrets` | How many this level has. Each one counts itself in when the level starts. |
 | `Time` | Seconds spent on this level |
 | `CurrentAmmo` | The ammo of the weapon in your hands, for the HUD |
 | `IncomingDamage` | A hit waiting to be applied. See "How damage works" below. |
 | `MenuState` | 0 is no menu, 1 is the pause menu, and 2 is another screen that Esc must not interrupt |
+| `PistolStart` | 1 when the next level start must give a Pistol Start. Restart Level sets it. |
 | `Tally...` | Used by the Intermission screen while it counts up |
 
 ## The tags
@@ -77,10 +88,10 @@ Tags are labels on entities. You'll find them in **Project Settings > Tags**.
 | Tag | Who has it | What it's for |
 |---|---|---|
 | `Player` | The player | Pickups and triggers only react to this tag |
-| `Enemy` | Every enemy | An enemy's attacks use it to tell when they've hit another monster rather than the player |
+| `Enemy` | Every enemy | Marks it as a monster, for your own events and scripts |
 | `Bleeds` | Enemies with blood | A bullet makes blood instead of a puff, and big enough hits burst it into pieces |
 | `Kickable` | The Explosive Barrel | A kick shoves it instead of hurting it. It needs a Rigidbody. |
-| `Liquid`, with `Water`, `Nukage` or `Lava` | Sectors | Makes a sector splash, and keeps blood and burn marks off it |
+| `Liquid`, with `Water`, `Nukage` or `Lava` | Sectors, or one floor of a sector | Makes it splash, and keeps blood and burn marks off it |
 | `Pickup` | Every pickup | Marks it as something you can collect |
 | `RedKey`, `BlueKey`, `YellowKey` | The player, after finding a key | Locked doors check for these |
 | `HUD`, `Pause Menu`, `Options Menu`, `Death Screen`, `Intermission`, `Victory` | Everything on that screen | Lets one call reach a whole screen at once |
@@ -134,8 +145,9 @@ An event can't hand a number to a dispatch, so damage from dispatches takes two 
 Monsters' bites and toxic floors both work this way. Scripts can skip the variable, as explained at the
 end of [page 12](12-Inside-The-Player).
 
-Damage to **monsters** works in a different way. It goes straight to the enemy's **Monster AI** component, which
-has a **Health** field and handles its own pain and death.
+Damage to **monsters** works in a different way. It goes to the enemy's **DoomMonster** script, which rolls
+Doom's pain chance and decides whether to turn on whoever hurt it, then takes the damage off the **Health** of
+its **Monster AI** component.
 
 ## How the game flows from level to level
 
@@ -144,6 +156,7 @@ has a **Health** field and handles its own pain and death.
      |
      +-- Player's On Start  --> "New Level": clears Kills, Time, keys and powerups
      +-- if Health <= 0     --> "Pistol Start": full health and a pistol
+     +-- if PistolStart = 1 --> "Pistol Start" too (Restart Level sets it)
      |
    You play
      |
@@ -153,9 +166,12 @@ has a **Health** field and handles its own pain and death.
      +-- Exit Switch  --> the Intermission shows, then Load Level goes to the next one
 ```
 
-The **New Game** and **Select Level** buttons set `Health` to 0 before they load a level, and so does **Restart
-Level** on the pause menu. That's how they get you a fresh pistol and 50 bullets: to the player, it looks just like
-coming back from the dead.
+The **New Game** and **Select Level** buttons set `Health` to 0 before they load a level. That's how they get you a
+fresh pistol and 50 bullets: to the player, it looks just like coming back from the dead.
+
+**Restart Level** on the pause menu can't do the same. The player is still in the level when you click it, so
+`Health` 0 would set off **Die** and the death screen. It sets `PistolStart` to 1 instead, and Pistol Start sets it
+back to 0.
 
 Pressing **P** in the editor skips those buttons. The game then uses the starting values in **Project Settings > Global
 Event Variables**, where `Health` is 100, so Pistol Start doesn't run.

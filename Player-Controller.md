@@ -14,7 +14,7 @@ The player entity needs:
 |---|---|
 | [Transform](Transform) | Where the player is. |
 | [Rigidbody](Rigidbody) | **Required.** The controller moves the player by setting the Rigidbody's velocity. Without one the controller is skipped and an error is logged. Leave **Is Static** off. |
-| [Collider](Collider), Capsule | The player's body: needed to stand on floors, bump into walls and ceilings and climb steps. Keep its offset at `0, 0, 0` so the player's position is at the bottom of the capsule, and make it taller than **Eye Height**. Give it a **Step Size** (e.g. `8`) so the player can walk up stairs. |
+| [Collider](Collider), Capsule | The player's body: needed to stand on floors, bump into walls and ceilings and climb steps. Keep its offset at `0, 0, 0` so the player's position is at the bottom of the capsule, and make it taller than **Eye Height**. Give it a **Step Height** (e.g. `24`, Doom's) so the player can walk up stairs. |
 | [Camera](Camera) | What you see through. It is normally on the same entity, so the view sits at **Eye Height** above the player's position. |
 | Player Controller | Tick **Is Active**. |
 
@@ -44,27 +44,32 @@ Every frame, while it is active:
 |---|---|
 | **W** / **S** | Walk forward / backward. |
 | **A** / **D** | Strafe left / right. |
-| **Left Shift + W** | Run at **Running Speed**. It only works while moving forward. |
+| **Left Shift** + a movement key | Run at **Running Speed** / **Running Strafe Speed**. With **Can Only Run Forwards** ticked, running only works while W is held. |
 | **Space** | Jump, if the Rigidbody is on the ground. |
 | Mouse | Look around. |
 
 - "Forward" is the direction the player's **own** [Camera](Camera) faces (its `yaw`), flattened
   onto the ground, even while another entity's camera is in use. A player without a Camera of its
   own uses the active camera's instead.
-- The keys give a **target** horizontal velocity: `speed` (or `runningSpeed`) in the direction of
-  the keys, or zero when no movement key is held.
-- Every frame the Rigidbody's **horizontal** velocity moves toward that target by at most
-  **Acceleration** × `deltaTime` while a movement key is held, or **Deceleration** × `deltaTime`
-  when none is. It changes at a steady rate and stops exactly on the target, without overshooting
-  it. With the defaults, reaching walking speed (`46`) from a standstill takes about `46 / 80 ≈
-  0.6` seconds, and stopping from it takes about `46 / 60 ≈ 0.8` seconds.
-- While the Rigidbody isn't grounded, both rates are multiplied by **Air Control**. Below `1` the
+- The keys give a **target** horizontal velocity: `speed` (or `runningSpeed`) forward or backward,
+  plus `strafeSpeed` (or `runningStrafeSpeed`) sideways, or zero when no movement key is held.
+  Like Doom, the two add up rather than being capped, so moving diagonally is faster than either
+  alone (Doom's "straferunning").
+- Movement works like Doom's thrust and friction. Every frame the Rigidbody's **horizontal**
+  velocity closes a share of the gap to the target: after one second the gap has shrunk to
+  `e^-Friction` of what it was. The default Friction `3.445` is Doom's (it keeps `0.90625` of its
+  velocity every 1/35 s tic). So the player gets half way to full speed in about 0.2 seconds,
+  brakes hardest when moving fastest, and an old direction fades as quickly as a stop, which
+  makes turning crisp.
+- With no movement key held, the player stops dead once slower than Doom's stop speed (1/16 unit
+  a tic at Doom's walk, scaled with **Speed**).
+- Higher Friction is snappier, lower is more slippery. `1` feels like ice.
+- While the Rigidbody isn't grounded, Friction is multiplied by **Air Control**. Below `1` the
   player keeps most of their momentum in the air and can only steer a little. `0` gives no control
-  at all until they land.
-- For the old instant start and stop, set Acceleration and Deceleration very high (e.g. `100000`).
+  at all until they land, like Doom.
 - Other things can push the player sideways (knockback, explosions, conveyor belts): the push is
-  added to the velocity, then pulled back toward the target at the same rates. A small
-  Deceleration lets a push carry the player further.
+  added to the velocity, then pulled back toward the target by Friction. A small Friction lets a
+  push carry the player further.
 - **Vertical** velocity is left alone, apart from jumping. Gravity, falling, jump pads and
   launches all work normally.
 
@@ -76,8 +81,19 @@ it is remembered for **Jump Buffer Milliseconds**, and the jump happens as soon 
 touches down.
 
 How high a jump goes depends on Jump Strength and gravity. Gravity is the level's **Gravity**
-setting × the Rigidbody's **Gravity Scale**, about 96 units/s² with the defaults. With the default
-Jump Strength of 100, a jump peaks at roughly `100² / (2 × 96) ≈ 52` units.
+setting × the Rigidbody's **Gravity Scale**, 1225 units/s² with the defaults. With the default
+Jump Strength of 280, a jump peaks at roughly `280² / (2 × 1225) = 32` units.
+
+### View bob
+
+With **View Bob** ticked, the camera rises and falls while the player walks on the ground, like
+Doom's. Its size grows with the square of the horizontal speed, reaching **View Bob Amount**
+(Doom's `8` units each way) at **Speed** and above, and it eases in and out when the player starts,
+stops, leaves the ground or lands. **View Bob Speed** is how many bobs a second (Doom's `1.75`, one
+every 20 tics). Only the drawn view moves: the use ray and the sound listener stay at Eye Height.
+`currentEyeHeight` gives the height the camera is drawn from this frame.
+
+Levels saved before View Bob existed load with it off.
 
 ### Looking
 
@@ -100,14 +116,21 @@ the player's eye position, facing where they look.
 | Field | Lua | Default | Notes |
 |---|---|---|---|
 | **Is Active** | `isActive` | off | Must be ticked for the controller to do anything. |
-| **Speed** | `speed` | `46` | Walking speed, units per second. |
-| **Running Speed** | `runningSpeed` | `90` | Speed while holding Left Shift + W. |
-| **Jump Strength** | `jumpPower` | `100` | Upward speed at the start of a jump. |
+| **Speed** | `speed` | `291.67` | Walking speed, units per second. Doom's. |
+| **Running Speed** | `runningSpeed` | `583.33` | Forward speed while holding Left Shift. Doom's. |
+| **Strafe Speed** | `strafeSpeed` | `280` | Sideways walking speed. Doom's. |
+| **Running Strafe Speed** | `runningStrafeSpeed` | `466.67` | Sideways speed while holding Left Shift. Doom's. |
+| **Can Only Run Forwards** | `canOnlyRunForwards` | off | Running only works while W is held. Levels saved before this setting existed have it ticked. |
+| **Always Run** | `alwaysRun` | on | Runs without holding Left Shift; holding it walks. Levels saved before this setting existed have it off. |
+| **Can Jump** | `canJump` | on | When off, the jump key does nothing. |
+| **Friction** | `friction` | `3.445` | Per second. How quickly the player reaches the keys' velocity, stops and turns. See [Movement](#movement). |
+| **Jump Strength** | `jumpPower` | `280` | Upward speed at the start of a jump. |
 | **Jump Buffer Milliseconds** | | `5` | How early before landing a jump press is kept. Editor only. |
-| **Eye Height** | `eyeHeight` | `12` | Camera height above the player's position. |
-| **Acceleration** | `acceleration` | `80` | Units/s² the player speeds up while a movement key is held. See [Movement](#movement). |
-| **Deceleration** | `deceleration` | `60` | Units/s² the player slows down with no movement key held. |
-| **Air Control** | `airControl` | `0.3` | Multiplies both rates while airborne. `1` = full control, `0` = none. |
+| **Eye Height** | `eyeHeight` | `41` | Camera height above the player's position. |
+| **View Bob** | `viewBob` | on | The camera bobs while walking. See [View bob](#view-bob). |
+| **View Bob Amount** | `viewBobAmount` | `8` | Units up and down at full speed. Doom's. |
+| **View Bob Speed** | `viewBobSpeed` | `1.75` | Bobs a second. Doom's. |
+| **Air Control** | `airControl` | `0.3` | Multiplies Friction while airborne. `1` = full control, `0` = none (Doom). |
 | **Sensitivity X** / **Y** | `sensitivityX` / `sensitivityY` | `0.5` | Degrees per mouse unit. |
 | **Min Pitch** / **Max Pitch** | | `-89` / `89` | Editor only. |
 | **Min Yaw** / **Max Yaw** | | `0` / `360` | Editor only. |
@@ -122,14 +145,22 @@ the player's eye position, facing where they look.
 | `runningSpeed` | number | read/write | |
 | `jumpPower` | number | read/write | |
 | `eyeHeight` | number | read/write | Takes effect on the next frame. |
-| `acceleration` | number | read/write | Units/s². |
-| `deceleration` | number | read/write | Units/s². |
+| `viewBob` | boolean | read/write | |
+| `viewBobAmount` | number | read/write | |
+| `viewBobSpeed` | number | read/write | |
+| `strafeSpeed` | number | read/write | |
+| `runningStrafeSpeed` | number | read/write | |
+| `canOnlyRunForwards` | boolean | read/write | |
+| `alwaysRun` | boolean | read/write | `true` runs without the run key; holding it walks. |
+| `canJump` | boolean | read/write | `false` makes the jump key do nothing. |
+| `friction` | number | read/write | Per second. |
 | `airControl` | number | read/write | Multiplier while airborne. |
 | `sensitivityX` | number | read/write | |
 | `sensitivityY` | number | read/write | |
 | `currentSpeed` | number | read-only | `speed` or `runningSpeed`, whichever was used this frame. |
+| `acceleration`, `deceleration` | number | | Removed: movement uses `friction` now. Kept so old scripts still run; they read `0` and writing does nothing. |
 | `velocity` | Vector3 | read-only | Always `0,0,0`. Read `entity.rigidbody.velocity` for the real velocity. |
-| `currentEyeHeight` | number | read-only | Always `0`. Use `eyeHeight`. |
+| `currentEyeHeight` | number | read-only | `eyeHeight` plus this frame's view bob. |
 
 Whatever you aim "from the player's eyes" (raycasts, projectiles) should start at
 `transform.position.y + playerController.eyeHeight`, not at the Transform position.
@@ -140,8 +171,8 @@ Whatever you aim "from the player's eyes" (raycasts, projectiles) should start a
 
 ```lua
 -- Scripts/Player/Crouch.lua (on the player)
-public number crouchEyeHeight = 6
-public number crouchSpeed = 20
+public number crouchEyeHeight = 24
+public number crouchSpeed = 100
 
 local standEye, standSpeed
 
@@ -155,7 +186,7 @@ function Update()
     local crouching = Input.GetKey(Key.LCtrl)
 
     local wantedEye = crouching and crouchEyeHeight or standEye
-    pc.eyeHeight = mathT.MoveTowards(pc.eyeHeight, wantedEye, 40 * GameTime.deltaTime)
+    pc.eyeHeight = mathT.MoveTowards(pc.eyeHeight, wantedEye, 160 * GameTime.deltaTime)
     pc.speed = crouching and crouchSpeed or standSpeed
 end
 ```
@@ -223,4 +254,4 @@ end
 ```
 
 More player scripts (jump pads, sprint stamina and more) are in
-[Player](Player).
+[`docs/scripts/03_player.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/03_player.md).

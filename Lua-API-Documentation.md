@@ -10,6 +10,8 @@ Reference pages for everything you can place in a level and everything a Lua scr
   script, step by step.
 - [Callback Functions](Callback-Functions) lists every function the engine calls on your
   scripts, when it calls it and in what order.
+- [Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md): `@editor` / `@export` blocks for code only the editor or only the
+  exported game gets, and `@define` for named values.
 
 ## World
 
@@ -60,13 +62,21 @@ Every script can use these globals without setting anything up.
 | [Global](Globals) | A table shared by every script, for game-wide state that survives level changes. |
 | [mathT](mathT) | Maths helpers: clamping, interpolation, angles, random numbers, vector maths. |
 | [Vector2, Vector3, Vector4](Vector) | Positions, directions and colours, with `+ - * /`. |
+| [Renderer](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Renderer.md) | Post shaders, the vertex shader, shader values and fullbright. |
 
 Besides these, a script also gets `entity` (or `sector` in a sector script) and Lua's standard
 `math`, `string` and `table` libraries. `os`, `io` and coroutines are not available.
 
 ## More
 
-- [Example Scripts](Example-Scripts) has ready-to-use example scripts: doors, lifts,
+- [Rendering Settings](Rendering-Settings): a level's texture filtering, distance fade, wall shading, sky and
+  particle limits, in **World Settings**.
+- **Shaders (advanced):** [Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Shaders.md) is the overview: making, previewing, turning on and
+  exporting them. Then [Post Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/PostShaders.md), [Vertex Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/VertexShaders.md) and
+  [Shader Examples](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/ShaderExamples.md).
+- [`docs/sector.md`](Sector) is the full Sector scripting API. The [Sector](Sector) page
+  here summarises it and explains what sectors are.
+- [`docs/scripts/`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/README.md) has ready-to-use example scripts: doors, lifts,
   pickups, enemy AI, UI and more.
 
 ## Conventions used on every page

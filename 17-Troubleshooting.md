@@ -16,7 +16,7 @@ Check the sector's shape. Two sectors that should join need to share their wall 
 [page 3](03-Sectors).
 
 **The player can't get up a step.**
-Lower the step, or raise the player's Collider **Step Size**.
+Lower the step, or raise the player's Collider **Step Height**.
 
 **The level is too bright, or too dark far away.**
 See "Darkness in the distance" on [page 10](10-Finish-Your-Game).
@@ -38,15 +38,17 @@ Check that you edited the right one. Duplicated prefabs are separate files.
 ## Enemies
 
 **An enemy doesn't move.**
-Check these in order. Has it seen or heard you? **Ambush** stops noise waking it unless you're in sight. Is **Drive Pathfinder**
-on, in **Monster AI**? Does it fit through the opening? Is it stuck in a wall or above the floor?
+Check these in order. Has it seen or heard you? **Ambush** stops noise waking it unless you're in sight. Is the
+**Kind** in its **DoomMonster** script spelled right? A wrong one prints a message in the top-left corner of the game view. Does it fit through
+the opening? Is it stuck in a wall or above the floor?
 
 **An enemy doesn't attack.**
-Check **Has Melee** and **Has Missile**, and that it has an event for **Melee Ready** or **Missile Ready**. A
-projectile enemy also needs **Projectile Prefab** set in its `FireProjectile` script.
+A projectile enemy needs **Projectile Prefab** set in its **DoomMonster** script. Doom's monsters also wait a
+moment after they first see you, and they rarely fire from far away.
 
-**An attack hurts other monsters but not me, or the opposite.**
-You need one event row for each case, with **Filter Tags**. See "Attacks" on [page 13](13-Change-Enemies).
+**Enemies act too fast or too slow.**
+The kit's brain counts one Doom tic per `FixedUpdate`. Check **Project Settings > Scripting > Fixed Update Rate**:
+it should be 35 Hz.
 
 **The kill count is wrong.**
 Every enemy should have both **Count Me** and a `Kills` row in **Die**.
@@ -136,3 +138,5 @@ save the file. See [Script](Script).
 
 Build the smallest copy of your problem that you can: a new level, one room, one enemy. It often works there,
 and then the difference tells you what's wrong.
+
+Next: [Tune the feel](18-Tune-The-Feel)

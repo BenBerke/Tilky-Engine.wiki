@@ -7,19 +7,21 @@ into a game someone else can play.
 
 The game plays levels in a list that you control.
 
-1. Open **Project Settings** and find **Levels**. Every level in your project is listed, and a new one
-   joins the bottom by itself.
+1. Open **Project Settings** and find **Levels**. A new level isn't listed until you add it: drag it here
+   from the **Asset Browser**.
 2. Drag the list into the order you want.
 
 The top level opens first, so keep **Main Menu** there. **New Game** and every exit switch go to the next
 level down, so put your first level straight under the menu.
 
 The examples can stay below your last level. Its **End Game Switch** ends the game, so the player never
-reaches them, and they'll be handy to look at later. When you want them gone, click **Del** next to a level.
-That deletes the file, and it can't be undone.
+reaches them, and they'll be handy to look at later. When you want them gone, click **Remove** next to a
+level. That only takes it off the list. To delete the file too, do it in the **Asset Browser**.
 
-The main menu's **Select Level** buttons are made for the example levels. Edit or delete them in the
-**Main Menu** layout.
+The main menu's **Select Level** screen reads this list too, so a level you add shows up there by itself: one
+name at a time, with arrows (or the Left and Right keys) to go through them. It leaves out **Main Menu** and
+the three examples. To change which levels it hides, edit **Hidden Levels** on the **LevelSelect** script of
+**Level Choice**, in the **Main Menu** layout.
 
 **A good checklist for each level:**
 
@@ -86,14 +88,14 @@ replace that picture with your own.
 
 Drop files into the project's `Assets` folder, using the Asset Browser or your computer's file manager:
 
-- **Walls and floors:** add pictures to `Textures/Walls` and `Textures/Flats`. They then appear with the rest.
-- **Sounds:** add `.wav`, `.mp3`, `.ogg` or `.flac` files to `Sounds`. Dispatches can then play them.
+- **Walls and floors:** add pictures to any folder in `Textures` (`Doors`, `Wood`, `Technology`, `Floors`...), or make a new folder. They then appear with the rest.
+- **Sounds:** add `.wav`, `.mp3`, `.ogg`, `.flac`, `.mid` or `.midi` files to `Sounds`. Dispatches can then play them. MIDI files play through the synth picked in Project Settings > MIDI.
 - **Music:** the kit comes with a track for the menu and each example level, in the `Music` folder. To change
   a level's music, add your own `.mp3` or `.ogg` file to the project, then pick it in **World Settings > Music**.
   A copy of **Blank Base Level** starts with the Level 1 track. Long tracks make your project slower to open,
   because the whole file is loaded at the start.
-- **Enemy sprites:** a duplicated enemy needs new flipbooks in `Animations`. Open one to see how it's put
-  together. Each is a list of frames with the picture for each angle.
+- **Enemy sprites:** a duplicated enemy needs a new `Frames` flipbook in `Animations`. Open one to see how it's
+  put together. It's a list of frames named by picture letter, each with the picture for each angle.
 
 ## Testing
 
@@ -111,8 +113,8 @@ you exactly where the level needs a light, a sign or a hint.
 The folder now holds your game, ready to zip up and share. Whoever receives it runs the program inside, and
 doesn't need the engine.
 
-Keep the `Freedoom` folder in your project if you're using its art, so its licence goes with your game. The
-kit's music is public domain (CC0), so it has no such rule. `Music/CREDITS.txt` lists who made each track.
+Keep the `Freedoom` folder in your project if you're using its art, sound or music, so its licence goes with your
+game. `Music/CREDITS.txt` says who wrote the songs.
 
 ## Where to go from here
 

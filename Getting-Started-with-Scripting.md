@@ -364,6 +364,9 @@ add one yourself:
 
 The built-in script editor's autocomplete comes from the same data.
 
+LuaLS doesn't know Tilky's [directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md) (`@editor`, `@export`, `@end`, `@define`),
+so it marks those lines as errors. The engine reads them fine.
+
 ---
 
 ## 14. Debugging
@@ -384,5 +387,5 @@ The built-in script editor's autocomplete comes from the same data.
 - [Callback Functions](Callback-Functions): exact timing and order of every callback.
 - [Entity](Entity): everything on `entity`.
 - The component pages, starting from the [wiki index](Lua-API-Documentation).
-- [Example Scripts](Example-Scripts): complete example scripts for doors, lifts, pickups,
+- [`docs/scripts/`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/README.md): complete example scripts for doors, lifts, pickups,
   enemies, UI and more.

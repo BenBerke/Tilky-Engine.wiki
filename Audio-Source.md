@@ -274,4 +274,4 @@ function Update()
 end
 ```
 
-More sound scripts are in [Audio](Audio).
+More sound scripts are in [`docs/scripts/15_audio.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/15_audio.md).

@@ -27,7 +27,12 @@ To move something, press **E** for Entity Mode and drag it. To delete it, click 
 
 ## What's in the box
 
-Open the **Prefab Gallery** level and press **P** to walk around all of these.
+Open the **Prefab Gallery** level and press **P** to walk around all of these. Past the rows are
+some things that aren't prefabs: a running **crusher** (a sector with the Crusher preset), an alcove
+whose back wall is a **gateway** to a garden far away, a free-standing **booth that's bigger on the
+inside** (its front is a gateway to a big hall), an alcove into an **endless corridor**, and through
+the north wall a **room over room**: one sector with two floors, a low door into the bottom room and
+stairs up to the top one.
 
 ### Enemies: `Prefabs/Enemies`
 
@@ -42,7 +47,7 @@ so each enemy has its own name, but it plays the part of a monster from Doom or 
 | **Sailor** | Wolfenstein SS | Bullets, like the Zombie but tougher |
 | **Serpentipede** | Imp | Claws and fireballs |
 | **Flesh Worm** | Demon / Pinky | Bites, fast and tough |
-| **Stealth Worm** | Spectre | Like the Flesh Worm, but hard to see |
+| **Stealth Worm** | Spectre | Like the Flesh Worm, but only a dark shimmer, like Doom's spectre |
 | **Deadflare** | Lost Soul | Flies, and charges at you |
 | **Trilobite** | Cacodemon | Flies, and spits fireballs |
 | **Hangman** | Revenant | Fire that follows you |
@@ -73,7 +78,7 @@ weapon switches to it, and the number keys change between them.
 | **Health** | Stimpack, Medikit, Health Bonus, Soul Sphere, Mega Sphere |
 | **Armor** | Green Armor, Blue Armor, Armor Bonus |
 | **Keys** | Red, Blue and Yellow Key, Red, Blue and Yellow Skull |
-| **Powerups** | Berserk, Invulnerability, Radiation Suit |
+| **Powerups** | Berserk, Invulnerability, Radiation Suit, Partial Invisibility, Vision Goggles, Computer Map |
 
 ### Level pieces: `Prefabs/Level Logic`
 
@@ -86,9 +91,11 @@ These are what make a level into a game:
 | **End Game Switch** | Finishes the whole game and shows the Victory screen. Use it in your last level. |
 | **Switch** | Press it to fire the event tag "Switch 1", see [page 9](09-Events-And-Dispatches) |
 | **Walk Over Trigger** | Walk through it to fire the event tag "Trigger 1" |
-| **Secret Spot** | Counts as a found secret when you step on it |
 | **Teleport Trigger** and **Teleport Destination** | Step on the trigger to go to the destination. See below. |
 | **Boss Spitter** and **Boss Target** | The Boss Brain's helpers. Once the Spitter sees you, it throws a cube at each Boss Target in turn, and every cube becomes a random monster. It stops when no Boss Brain is left. Put several Targets around your arena. |
+
+Secrets aren't prefabs: a secret is a floor with the **Secret** preset, see
+[page 12](12-Inside-The-Player#a-secret).
 
 Switches are flat pictures that belong on a wall. After dragging one in, click **Snap to Wall** in its
 inspector and right-click the wall.

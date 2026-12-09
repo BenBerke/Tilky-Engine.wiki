@@ -33,27 +33,29 @@ Double-click a prefab in `Prefabs/Weapons/In Hand` and look at its **Weapon** sc
 | **Shot Delay** | Seconds before the shot leaves, to match the animation |
 | **Fire Time** | Seconds between shots. Lower is faster. |
 | **Pellets** | Bullets per shot. The Shotgun has 7. |
-| **Spread** | How far they scatter, in degrees |
+| **Spread** | How far they scatter sideways, in degrees |
+| **Vertical Spread** | Share of **Spread** that also scatters them up and down. 0 for Doom's guns, 0.63 for the Super Shotgun, as in Doom. |
 | **Damage Min**, **Damage Max** | Damage of each pellet, picked at random in between |
 | **Range** | How far it reaches |
 | **Berserk Multiplier** | Extra damage with the Berserk powerup. The Fist has 10. |
 | **Recoil** | Degrees the view jumps up with each shot |
 | **Shake** | How hard the view shakes. 1 is a good thump. |
-| **Sprite Kick** | How far the weapon's picture jumps down, as a share of its height |
+| **Sprite Kick** | How far the weapon's picture jumps down, as a share of its height. **Sprite Kick Recovery** (7) is how fast it comes back. |
 | **Flash Light** | How much brighter the room gets for a moment |
-| **Casing Prefab** | What's thrown out to the right with each shot, like `Prefabs/Effects/Shell Casing` |
-| **Projectile Prefab** | What it fires, for the `Projectile` type |
+| **Casing Prefab** | What's thrown out to the right with each shot, like `Prefabs/Effects/Shell Casing`. **Casing Offset** is where it comes out. |
+| **Projectile Prefab** | What it fires, for the `Projectile` type. **Projectile Start Ahead** (24) is how far in front of your eye it starts. |
 | **Ready Flipbook**, **Fire Flipbook** | Its animations |
 | **Trigger Sound**, **Fire Sound**, **Hit Sound** | Its sounds |
-| **Raise Time** | How long it takes to swap to this weapon |
-| **Bob Amount** | How much it sways as you walk |
+| **Raise Time** | Seconds to go down or come up. The default 0.457 is Doom's, so a whole swap takes about 0.9 seconds. Like in Doom, a weapon waits for its shot to finish before it goes down, but drops at once when you die. |
+| **Lower Distance** | How far it sinks while swapping, as a share of the picture's height. The default 0.48 is Doom's 96 of 200 pixels. |
+| **Bob Amount**, **Bob Speed**, **Full Bob At Speed** | How much and how fast it sways as you walk. All Doom's; see [Tune the feel](18-Tune-The-Feel#weapon-sway-raise-and-kick). |
 
 Here are the starting numbers:
 
 | Weapon | Slot | Ammo | Per shot | Pellets | Spread | Damage |
 |---|---:|---|---:|---:|---:|---|
-| Fist | 1 | None | | | | 2 to 20, range 16 |
-| Chainsaw | 1 | None | | | | 2 to 20, range 16 |
+| Fist | 1 | None | | | | 2 to 20, range 64 |
+| Chainsaw | 1 | None | | | | 2 to 20, range 64 |
 | Pistol | 2 | Bullets | 1 | 1 | 2.8 | 5 to 15 |
 | Shotgun | 3 | Shells | 1 | 7 | 5.6 | 5 to 15 each |
 | Super Shotgun | 3 | Shells | 2 | 20 | 11.2 | 5 to 15 each |
@@ -113,7 +115,7 @@ current weapon to `CurrentAmmo`.
 2. In its **Projectile** script, set **Speed**, **Damage Min** and **Damage Max**. **Homing** is how many degrees per
    second it turns toward its target, and 0 flies straight. **Lifetime** is how long it lasts.
 3. Set **Impact Prefab** to what appears when it hits.
-4. Pick it in an enemy's **FireProjectile** script or a weapon's **Projectile Prefab**.
+4. Pick it in an enemy's **DoomMonster** script or a weapon's **Projectile Prefab**.
 
 ## Changing pickups
 

@@ -97,14 +97,66 @@ component, the field and the value.
 That's how the player's Eye Height sinks when dying. It works for Fields like a Camera's **FOV**, for a zoom, or
 Rigidbody **Gravity Scale**, for low gravity.
 
+## Sector presets
+
+A sector preset is part of a sector saved as a file, so one click gives another sector the same thing. The kit's
+**Toxic Floor**, **Nukage** and **Lava** are presets ([page 12](12-Inside-The-Player#a-floor-that-hurts)), and so is the
+**Crusher** ([page 12](12-Inside-The-Player#a-crushing-ceiling)).
+
+- **Save as Preset...** saves events and dispatches, tags, floor or ceiling look, light or scripts. You tick which. The
+  file goes in `Presets`. The one under the sector's name saves from the whole sector (its tags, events and dispatches
+  are floor 1's); the one on each floor, under **Make Door**, saves that floor's tags, events and dispatches and its
+  look (a floor has no light or scripts).
+- **Presets...** applies one, to the whole sector or to that floor, of every selected sector. So does dragging the file
+  onto a sector: a preset with only floor parts lands on the floor under the cursor.
+- A linked sector or floor shows a **Preset** bar (at the top of the inspector, or of the floor): **Open**,
+  **Revert All**, **Apply All** and **Unlink**, and a list of what you changed there.
+- Tags, events and dispatches belong to a floor, not to the whole sector, and only count what's on that floor.
+  That's how a bridge crosses a lava pool without turning into lava: the lava is the bottom floor's.
+- References to other things in the level, like a call to one particular door, are left out of the preset. Calls to
+  **Self** and the **Instigator** stay.
+- **Secret Walls (Automap)** isn't a value but a stamp: applying the preset ticks **Secret (Automap)** on every wall
+  around the sector. Unlinking leaves them ticked. See [Automap](#automap).
+
+## Automap
+
+Tab opens the automap, as in Doom: the level from above, with only the walls you've seen. The arrow keys move it
+around. Change it in Project Settings > **Automap**: the keys, which walls show, colours, a see-through background, floor textures and entities. A
+secret room's walls can stay off the map until found; see [Wall](Wall#automap).
+
 ## Lighting
 
 **Set Light** changes a sector's brightness. **Light Effect** makes it keep changing, and is how the kit's
 corridors flicker.
 
 **World Settings > Rendering** has the sky and the fade into the distance, which you met on [page 10](10-Finish-Your-Game).
+Every setting there is on [Rendering Settings](Rendering-Settings).
 
 The **Lamp** decorations don't give off light by themselves. Sectors do. To fake a lamp's glow, draw a small brighter sector around it.
+
+## Post shaders
+
+A post shader changes the picture after the world is drawn and before the HUD goes on top. It's a `.glsl` file in
+`Shaders/`, written in GLSL. The kit has three, each explaining itself at the top:
+
+| Shader | What it does | Who turns it on |
+|---|---|---|
+| `Fuzz.glsl` | The Stealth Worm's dark shimmer | Always on: **Project Settings > Default Assets > Post Shaders** |
+| `Invulnerability.glsl` | The inverted grey of the Invulnerability power-up | The Player's **Powerups** script |
+| `Partial Invisibility.glsl` | The shimmering weapon of Partial Invisibility | The Player's **Powerups** script |
+
+A post shader can change only some things. Give them a **Shader Mask** number (under **Information** in the
+inspector: walls, floors, entities), and the shader asks `SurfaceMask(vUV)` which number is under each pixel.
+Tick **Draw Only To Mask** as well and the object isn't drawn at all, only its shape goes into the mask. That's how
+the Stealth Worm shows the room behind it. Without a post shader reading its number, such an object can't be seen
+in the game.
+
+To make your own, right-click in the Asset Browser and choose **Create File > Shader > Fragment (Post) Shader**. The new file lists
+everything the engine gives you. Lua can switch shaders while playing with `Renderer.AddPostShader`,
+`Renderer.RemovePostShader` and `Renderer.SetShaderParam`.
+
+Shaders are an advanced feature written in GLSL. The [Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Shaders.md) page explains them in full,
+and [Shader Examples](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/ShaderExamples.md) has ready-made ones to copy.
 
 ## Moving more than doors and lifts
 
@@ -128,10 +180,21 @@ That makes it a clean way to make a trigger with no invisible box.
 In Geometry Mode (**G**), turn on **Linedef Mode**, and draw one. **Blocks Pathfinders** stops monsters walking through it,
 which is great for keeping them in their area.
 
+A linedef can also be solid. Its **Collision Filter** picks who it blocks, at every height:
+
+- **Only Collide With Tags** (the default): blocks only entities with one of the listed tags. With no tags it blocks nothing.
+- **Ignore Collisions With Tags**: blocks every entity except those with one of the listed tags. With no tags it blocks everything.
+
+Pathfinders follow the filter too. **Blocks Rays** stops script raycasts and line of sight at the linedef, at every height.
+Particles and the editors pass through it.
+
+Walls have the same **Collision Filter**, with **Ignore Collisions With Tags** and no tags as the default, so they block
+everything. Letting an entity through a one-sided wall takes it off the map, so use it on two-sided walls.
+
 ## Sound
 
 **World Settings > Listener Settings** decides how sound fades with distance, for each level. The kit's levels use
-a reference distance of 40 and a maximum of 350, which matches Doom's feel. A new level uses the engine's defaults, so copy these numbers.
+a reference distance of 160 and a maximum of 1400, which matches Doom's feel. A new level uses the engine's defaults, so copy these numbers.
 
 An **Audio Source** component plays a sound from where its entity stands. Turn on **Looping** for machines or
 torches, and it keeps going with no dispatches needed.
@@ -144,7 +207,7 @@ same list carry on playing with no interruption. See [Audio](Audio-Table) and [A
 **World Settings > Physics** has **Gravity** and **Max Physics Sub-steps**. Sub-steps stop very fast things passing
 through walls, at some cost in speed. Each entity's **Rigidbody** has **Mass**, **Friction** and **Gravity Scale**.
 
-A collider's **Step Size** is how high a step it can climb, and its **Max Slope** how steep a floor it can walk on.
+A collider's **Step Height** is how high a step it can climb, and its **Max Slope** how steep a floor it can walk on.
 [Collider](Collider) and [Rigidbody](Rigidbody) go into detail.
 
 ## Editing in 3D
@@ -168,6 +231,7 @@ The kit's scripts are a good place to learn, since each one has one job and expl
 | Bouncing something yourself | `Scripts/Combat/Grenade.lua` |
 | Particles and marks | `Scripts/Combat/Fx.lua` |
 | Reacting to a Monster AI decision | `Scripts/Enemies/FireProjectile.lua` |
+| A brain that runs 35 times a second, in `FixedUpdate` | `Scripts/Enemies/DoomMonster.lua` |
 
 A script's `public` values appear in the inspector, which is how the kit's scripts get their settings.
 A script can also talk to dispatches: it can read and set variables, and **Lua Signal** events catch what it sends with

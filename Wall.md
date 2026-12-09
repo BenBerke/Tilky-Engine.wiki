@@ -118,8 +118,8 @@ switching frames never makes the texture jump.
 
 Physics tests entity colliders against the solid parts of each wall. An opening is passable as
 long as the entity fits through the gap, unless it has a Middle texture with **Has Collision** on. If the solid part in the way is a low step at the
-collider's bottom, and it is no taller than its collider's **Step Size**, the entity steps up onto it
-instead of being blocked. See [Collider](Collider#step-size).
+collider's bottom, and it is no taller than its collider's **Step Height**, the entity steps up onto it
+instead of being blocked. See [Collider](Collider#step-height).
 
 ## In the editor
 
@@ -132,11 +132,38 @@ instead of being blocked. See [Collider](Collider#step-size).
 | **Animation** | `topAnimation`, ... | See [Animated textures](#animated-textures). |
 | Each frame's **Offset**, **Scale**, **Flip**, **Offset / Sec** | `topTextureOffset`, `topTextureScale`, `topScrollSpeed`, ... | Per frame. See [Animated textures](#animated-textures). |
 | **Wall Color** | `color` | Tint, `Vector4`, `0..1` per channel. One for the whole wall. |
+| **Colour** (under each texture) | `topColor`, `bottomColor`, `middleColor` | That piece's own tint, multiplied with the Wall Color. Alpha 0 hides the piece: the sky, or whatever is behind it, shows there. A **Set Field** dispatch on the wall can change any of the four colours, over time too. |
 | **Anchor** | `topAnchor`, `bottomAnchor`, `middleAnchor` | See [Anchor](#anchor). Auto is the top edge for Middle. |
 | **Has Collision** / **Ignored by Raycast** | `middleHasCollision`, `middleIgnoredByRaycast` | Middle only. See [above](#top-bottom-and-middle-textures). |
+| **Upper/Lower Ignored by Raycast** | `upperLowerIgnoredByRaycast` | Raycasts and `LineOfSight` pass through the Top and Bottom parts. |
+| **Collision Filter** | | Which entities the wall blocks, by their tags. **Ignore Collisions With Tags** (default, no tags = blocks everything) or **Only Collide With Tags** (no tags = blocks nothing). Pathfinders follow it; events, sound and rays don't. On a one-sided wall, an entity let through leaves the map. |
 | **Tags** | `HasTag`, `GetTag`, `tagCount` | Read-only from scripts. |
+| **Secret (Automap)** | `automapSecret` | Hidden on the automap until the player has seen it, when Project Settings > Automap > **Walls Shown** is **Show Everything Except Secret Walls**. See [Automap](#automap). |
 
 The sector's light also darkens the wall (see [Sector](Sector#light)).
+
+## Automap
+
+The engine has a built-in automap: a top-down map of the level that the player opens with a key (Project Settings >
+**Automap**, Tab in new projects, none in projects made before it existed). The game keeps running under it. The
+**Pan Up / Down / Left / Right** keys (the arrow keys to start with) move the open map around; it's centred on the
+player again each time it opens, and the game still gets those keys too. The other settings are **Walls Shown**, **Show Player**, **Show Rotation** (an arrow facing where the player looks, or a
+dot), **Wall Color**, **Background Color** (lower its alpha to see the game through), **Show Sector Textures** (each
+shown room's lowest floor) and **Show Entities** (sprites, or green squares).
+
+Like Doom, it draws one-sided walls, and walls between two sectors only where the floor or the ceiling changes height.
+**Walls Shown** picks which of those:
+
+| Walls Shown | |
+|---|---|
+| **Start Hidden** | Only walls the player has seen. A wall counts as seen once some of it was on screen (not hidden behind something). The default, as in Doom. |
+| **Show Everything From Start** | Every wall. |
+| **Show Everything Except Secret Walls** | Every wall but those ticked **Secret (Automap)**, until the player sees them. |
+
+A sector preset with the **Secret Walls (Automap)** part ticks **Secret (Automap)** on every wall around the sector it's
+applied to. Unlinking the preset leaves the walls ticked. The kit's **Secret** preset has it.
+
+In the editor's Play, **Shift+F2** gives the mouse back to the editor, so Tab is left to the game.
 
 ---
 
@@ -169,6 +196,7 @@ check `isValid`.
 | `backSector` | integer | read-only | **ID** of the back sector. |
 | `isPortal` | boolean | read-only | `true` if there is a sector on both sides, so `bottomTexture` can show. |
 | `color` | Vector4 | read/write | Tint, `0..1`. |
+| `topColor`, `bottomColor`, `middleColor` | Vector4 | read/write | One piece's own tint, `0..1`, multiplied with `color`. Alpha 0 hides the piece. |
 | `topTexture` | string | read/write | Top texture path relative to `Assets`, e.g. `"Textures/brick.png"`. Reading gives the frame showing right now; writing replaces every frame with this one texture. |
 | `bottomTexture` | string | read/write | Bottom texture path, same rules. Only shows on a portal. |
 | `topAnimation` | TextureAnimation | read/write | How the top frames play: `TextureAnimation.Loop`, `PingPong` or `Once`. |
@@ -189,6 +217,9 @@ check `isValid`.
 | `middleAnchor` | WallAnchor | read/write | Where the middle texture is pinned. |
 | `middleHasCollision` | boolean | read/write | The middle blocks entity colliders. |
 | `middleIgnoredByRaycast` | boolean | read/write | Raycasts and `LineOfSight` pass through the middle. |
+| `upperLowerIgnoredByRaycast` | boolean | read/write | Raycasts and `LineOfSight` pass through the upper and lower parts. |
+| `automapSecret` | boolean | read/write | Secret on the automap. Saved with the level when set in the editor; a script's change lasts until the level reloads. |
+| `automapSeen` | boolean | read/write | The player has seen some of it on screen, so the automap shows it. Set it to reveal a wall (a map pickup), clear it to hide it again. Not saved. |
 | `tagCount` | integer | read-only | |
 
 ### Methods

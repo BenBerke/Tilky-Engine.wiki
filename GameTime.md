@@ -11,7 +11,7 @@ is read-only except `timeScale`.
 | [`time`](#time-unscaledtime-and-framecount) | number | Seconds of game time since the game started. Follows `timeScale`. |
 | `unscaledTime` | number | Real seconds the game has run since it started. |
 | `frameCount` | integer | Frames the game has run since it started. |
-| `fixedDeltaTime` | number | The fixed step `FixedUpdate` runs on: always `1/60` (about `0.0167`). |
+| `fixedDeltaTime` | number | The fixed step `FixedUpdate` runs on: 1 / the project's **Fixed Update Rate**, by default `1/35` (about `0.0286`). |
 | `osTime` | integer | The real-world clock: whole seconds since 1 January 1970 (UTC).       |
  |`fps`| integer | Frames-per-second smoothed to the closes integer                      |
 | `timeInSeconds` | integer | Time since the engine start in seconds |
@@ -117,7 +117,7 @@ end
 - `frameCount` counts frames the game has run.
 
 All three start at `0` when the game starts and keep counting across level changes. In the
-editor's Play mode they don't count while the game is paused with the mouse released (**Tab**),
+editor's Play mode they don't count while the game is paused with the mouse released (**Shift+F2**),
 since the game doesn't update then.
 
 ```lua
@@ -139,7 +139,7 @@ end
 ## fixedDeltaTime
 
 Inside `FixedUpdate`, use `fixedDeltaTime` instead of `deltaTime`: each call stands for exactly
-one 1/60 s step. See [Callback Functions](Callback-Functions#fixedupdate).
+one fixed step (1/35 s by default). See [Callback Functions](Callback-Functions#fixedupdate).
 
 ```lua
 local ticks = 0
