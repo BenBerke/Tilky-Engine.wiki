@@ -75,9 +75,9 @@ Lines between `@editor` and `@end` only exist in the editor; the exported game d
 
 ### Classes
 
-A script can declare classes (`class Weapon ... end`) and make objects of them with `new`. A script
-with a class in it is a class script: it runs on its own when the game starts, isn't attached to
-anything, and every script can use its classes. See [Classes](Classes).
+A script can declare classes (`class Weapon ... end`) at its top level, next to its public fields
+and callbacks, and make objects of them with `new`. Every script can use every class by name. See
+[Classes](Classes).
 
 ## Public fields
 

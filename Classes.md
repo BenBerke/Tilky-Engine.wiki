@@ -62,22 +62,40 @@ The Test FPS project has two working sets:
   feature on this page: walk onto the coloured pads (jump, mega jump, lights, health and armour
   dispensers) and press **I** for a report.
 
-## Class scripts
+## Classes in scripts
 
-A script with a class in it is a **class script**. It works differently from other scripts:
+Any script can declare classes at its top level, next to its `public` fields and callbacks such as
+`Start` and `Update`, and be attached as usual. A script that only holds classes doesn't need to be
+attached at all.
 
-- **It runs once, on its own**, when the game starts (in the editor: when you press Play). It isn't
-  attached to an entity or a sector. Trying to attach one shows an error in the inspector, and the
-  script doesn't run there.
+```lua
+-- Turret.lua, attached to turrets
+public number bulletSpeed = 300
+
+class Bullet
+    number speed = 100
+
+    function Bullet(speed)
+        self.speed = speed
+    end
+end
+
+function Start()
+    local bullet = new Bullet(bulletSpeed)
+end
+```
+
 - **Every script can use its classes by name**, from any folder. You don't need to import anything.
-- **Parents first**: a class script runs after the scripts of the classes it inherits, whatever
-  the files are called or wherever they are.
-- **It can't have `public` or `expose` fields or `public function`s**, because there is no
-  inspector or other script to reach them through.
+- **Classes are made once**, when the game starts (in the editor: when you press Play). Each script
+  with a class runs one extra time on its own to make them, with no `entity` or `sector`, parents'
+  scripts first. So keep code that uses `entity` or `sector` inside functions such as `Start`.
+  Attaching the script to many entities doesn't make its classes again.
+- **Class methods see the file, not an attached copy.** They use the file's own `local`s and
+  `public` fields' defaults from that one extra run, not the values of the entity the script is
+  attached to. Pass what a method needs as an argument, or keep it in a field.
 
-A class script can hold several classes, and code outside them: helper functions, constants,
-`local` variables. That code runs once too, so a `local` there is shared by every object of the
-classes in that file, like a `static` field in Java:
+A file's code outside its classes (helper functions, constants, `local` variables) is shared by
+every object of those classes, like a `static` field in Java:
 
 ```lua
 local made = 0 -- counts every Weapon ever made
@@ -94,7 +112,7 @@ function Weapon.Count()
 end
 ```
 
-In the editor, a class script you change runs again the next time you press Play or a level loads.
+In the editor, a script with classes you change runs again the next time you press Play or a level loads.
 Classes keep their identity when that happens, so objects made before it get the new methods.
 
 ## Fields
@@ -317,7 +335,7 @@ if getmetatable(thing) == Shotgun then ... end
 
 ## What class code can see
 
-Class code runs in its class script, not in the script that called it. It can use the whole Lua
+Class code runs in the script that declares it (its one extra run), not in the script that called it. It can use the whole Lua
 API (`Game`, `Input`, `Vector3`, ...), `Global`, other classes and its own file's locals. It
 **can't** see the `entity` or `sector` of the script that called it, its variables, or `Invoke`.
 Pass what a method needs as an argument:
@@ -337,7 +355,7 @@ dash:Use(entity)
 
 Objects are saved with the rest of a script's state (see [Saving and Loading](Saving-and-Loading))
 and **keep their class** when the game loads: their methods work straight away. A field holding an
-anonymous function can't be saved, like anywhere else. The `local` variables of a class script
+anonymous function can't be saved, like anywhere else. The `local` variables a class's methods use
 aren't saved; they start over from the script's own code.
 
 ## Errors
@@ -355,14 +373,13 @@ These are reported as you type in the script editor, and in the inspector:
 | `super(...)` outside the constructor | it can only be used in the constructor |
 | `super` in a class that inherits nothing | there's no super(...) to call |
 | `class Entity`, `class print`, ... | reserved name |
-| `public` fields in a class script | a script with a class in it can't have public fields |
 | `abstract function` in a class that isn't abstract | the class must be abstract too |
 | `abstract function` with a body | it can't have a body |
 | `abstract` or `override` on the constructor | a constructor can't be ... |
 | `override` in a class that inherits nothing | it has nothing to override |
 | `new X()` with `abstract class X` in the same script | X is abstract |
 
-When you press Play or the game starts, after every class script ran (a parent class is usually
+When you press Play or the game starts, after every script with a class ran (a parent class is usually
 in another file, so these can't be checked as you type):
 
 - A class that doesn't write an abstract function it inherits: **it must write abstract function
