@@ -54,8 +54,13 @@ function Update()
 end
 ```
 
-The Test FPS project has a working set in `Assets/Scripts/Class Examples`. Attach `ClassDemo.lua`
-to the player, then press **Q** to dash and **R** to scan for monsters.
+The Test FPS project has two working sets:
+
+- `Assets/Scripts/Class Examples`: attach `ClassDemo.lua` to the player, then press **Q** to dash
+  and **R** to scan for monsters.
+- The **OOP Showcase** level, with its scripts in `Assets/Scripts/OOP Showcase`. It uses every
+  feature on this page: walk onto the coloured pads (jump, mega jump, lights, health and armour
+  dispensers) and press **I** for a report.
 
 ## Class scripts
 
@@ -258,6 +263,48 @@ end
 
 `super:Name(...)` means the same. `super` on its own, or `super.field` without a call, is an error.
 
+### Abstract classes
+
+An `abstract class` is only there to be inherited: `new` on it is an error. It can have
+**abstract functions**, written with no body and no `end`. Every class that inherits it must write
+them, unless it is abstract too:
+
+```lua
+abstract class Gadget
+    string name = "Gadget"
+
+    abstract function Activate(player)  -- no body, no end
+
+    function TryActivate(player)        -- an ordinary method can call it
+        self:Activate(player)
+    end
+end
+
+class JumpPad inherits Gadget
+    function Activate(player)           -- writes Gadget's abstract function
+        player.rigidbody:AddVelocity(Vector3(0, 500, 0))
+    end
+end
+```
+
+`new Gadget()` fails with **Gadget is abstract**. A class that inherits `Gadget` without writing
+`Activate` is reported when the classes load (see [Errors](#errors)). An abstract class can still
+have fields, a constructor and ordinary methods, and its constructor runs through `super(...)`.
+
+### override
+
+`override` before a method says it replaces a parent's method. It's optional, like Java's
+`@Override`: a method overrides its parent's with or without it. When you write it, it's checked,
+so a typo such as `override function Activte()` is reported instead of quietly adding a new method:
+
+```lua
+class MegaJumpPad inherits JumpPad
+    override function Activate(player)
+        super.Activate(player)
+    end
+end
+```
+
 ### Checking an object's class
 
 `getmetatable(object)` is the class it was made from:
@@ -309,16 +356,31 @@ These are reported as you type in the script editor, and in the inspector:
 | `super` in a class that inherits nothing | there's no super(...) to call |
 | `class Entity`, `class print`, ... | reserved name |
 | `public` fields in a class script | a script with a class in it can't have public fields |
+| `abstract function` in a class that isn't abstract | the class must be abstract too |
+| `abstract function` with a body | it can't have a body |
+| `abstract` or `override` on the constructor | a constructor can't be ... |
+| `override` in a class that inherits nothing | it has nothing to override |
+| `new X()` with `abstract class X` in the same script | X is abstract |
 
-And at runtime:
+When you press Play or the game starts, after every class script ran (a parent class is usually
+in another file, so these can't be checked as you type):
 
+- A class that doesn't write an abstract function it inherits: **it must write abstract function
+  ... or be declared abstract**.
+- `override function F` when no parent class has an `F`: **F is marked override, but no class
+  ... inherits has a F**.
+
+And while the game runs:
+
+- `new X()` on an abstract class: **X is abstract**.
 - `new Nope()`: **there is no class Nope**.
 - `class A inherits Nope`: **there is no class Nope**.
 - The same class name in two scripts: the first script (by path) wins, and the other is reported.
 
 ## Old scripts keep working
 
-`class`, `inherits`, `new` and `super` only have their meaning in exactly these shapes: `class Name`
-at the top level of a script, `new Name(...)` with both words on one line, and `super` inside a
-class's methods. A script that
+`class`, `inherits`, `new`, `super`, `abstract` and `override` only have their meaning in exactly
+these shapes: `class Name` (or `abstract class Name`) at the top level of a script, `new Name(...)`
+with both words on one line, `super` inside a class's methods, and `abstract function` /
+`override function` inside a class. A script that
 uses them as ordinary names (`local new = 5`, `t.class`, `{super = 1}`) works as before.
