@@ -73,6 +73,12 @@ Lines between `@editor` and `@end` only exist in the editor; the exported game d
 `@export` ... `@end` is the opposite, and `@define NAME VALUE` gives a value a name. See
 [Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md).
 
+### Classes
+
+A script can declare classes (`class Weapon ... end`) and make objects of them with `new`. A script
+with a class in it is a class script: it runs on its own when the game starts, isn't attached to
+anything, and every script can use its classes. See [Classes](Classes).
+
 ## Public fields
 
 A public field is a top-level variable the inspector can edit. Declare it with `public`, its

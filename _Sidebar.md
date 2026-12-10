@@ -26,6 +26,7 @@
 * [[Lua API Documentation]]
   * [[Getting Started with Scripting]]
   * [[Callback Functions]]
+  * [[Classes]]
   * [[Globals]]
   * [[Built-in Tables]]  
       * [[Debug]]
