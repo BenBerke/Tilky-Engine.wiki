@@ -10,6 +10,7 @@ here are explained as they come up. [Luau](Luau) has the rest, such as types.
 
 ## 1. What a script is
 
+A script is a piece of code that you write to interact with the game. It is programming inside the engine
 A script is a `.lua` file anywhere in your project's `Assets` folder. On its own it does nothing.
 It runs once you **attach** it to something:
 
