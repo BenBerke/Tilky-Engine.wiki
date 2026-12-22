@@ -36,8 +36,7 @@ Scripts only run while the game is playing, and the game only plays if the level
 1. Draw at least one sector so there is floor to stand on.
 2. Switch to **Entity Mode** (`Q` cycles modes), point at the map and press `E` to create an
    entity there. Name it `Player`.
-3. Add these components: **Transform**, **Rigidbody**, **Collider** (Capsule), **Camera** and
-   **Player Controller**.
+3. Add these components: *Player Controller**, **Rigidbody**, **Collider** (Capsule), **Camera**. (Note: adding a Player Controller will add the rest automatically)
 4. In the Player Controller, tick **Is Active**.
 5. Move the entity so it stands inside the sector.
 
@@ -52,7 +51,7 @@ See [Player Controller](Player-Controller) and [Camera](Camera) for what each of
 
 ### Create the file
 
-1. Open the **Asset Browser** and go into `Scripts`. Make a sub-folder if you like; they are fine.
+1. Open the **Asset Browser**. Make a folder if you like; they are fine.
 2. Right-click, then choose **Create File > Script (.lua)**. Call it `Hello`.
 
 The new file already contains a template with a couple of example fields and empty `Start`,
