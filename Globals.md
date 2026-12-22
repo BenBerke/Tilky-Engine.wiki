@@ -125,4 +125,4 @@ This file has its code at the top level rather than in `Start`, so the helpers a
 every other script's `Start` runs: all scripts are loaded before any `Start`.
 
 For events between scripts and a fuller set of helpers, see [Script](Script#events-between-scripts)
-and [`docs/scripts/13_utilities.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/13_utilities.md).
+and [`docs/scripts/13_utilities.md`](Utilities).

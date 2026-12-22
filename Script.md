@@ -2,7 +2,7 @@
 
 **Inspector name:** Custom Script · **Lua:** reach it with `entity:GetScript(name)` · **Public field type:** `Behaviour` (or `Script`)
 
-The Custom Script component attaches a Lua script to an entity. That's how you add behaviour the
+The Custom Script component attaches a script, written in [Luau](Luau), to an entity. That's how you add behaviour the
 built-in components don't have: health, doors, enemies, pickups, puzzles, UI logic. An entity can
 have **any number** of scripts, including several copies of the same one.
 
@@ -29,7 +29,7 @@ imps running `Imp.lua` never share a `health` variable. What they do share:
 
 | Shared | What it is |
 |---|---|
-| Engine globals | `Input`, `Game`, `GameTime`, `Debug`, `mathT`, `Vector2`, `Vector3`, `Vector4`, `ColliderType`, and Lua's `math`, `string`, `table` |
+| Engine globals | `Input`, `Game`, `GameTime`, `Debug`, `mathT`, `Vector2`, `Vector3`, `Vector4`, `ColliderType`, and Lua's `math`, `string`, `table`, `bit32`, `utf8`. Scripts can't change these. |
 | `Global` | A table **every** script can read and write. It keeps its contents when the level changes and starts empty each time the game starts. See [Global](Globals). |
 
 Each environment also gets its own owner globals:
@@ -63,6 +63,10 @@ script's switch through a [Behaviour reference](#behaviour-references): `behavio
   doesn't run.
 - An error **inside a callback** is printed in red in the in-game console and logged. Only that one
   call stops. The script stays loaded and its callbacks keep being called.
+- A callback that runs for more than 10 seconds, such as one with an endless loop, is stopped with an
+  error too.
+- The script editor also lists **warnings** in yellow. Those don't stop the script. See
+  [Warnings in the script editor](Luau#warnings-in-the-script-editor).
 - When you **export**, every script is compiled ahead of time and the game ships only the compiled
   form, not your `.lua` source. A script with a mistake in it stops the export and is listed in its
   output.
@@ -71,7 +75,7 @@ script's switch through a [Behaviour reference](#behaviour-references): `behavio
 
 Lines between `@editor` and `@end` only exist in the editor; the exported game doesn't have them.
 `@export` ... `@end` is the opposite, and `@define NAME VALUE` gives a value a name. See
-[Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md).
+[Directives](Directives).
 
 ### Classes
 
@@ -105,11 +109,11 @@ public <type> <name> = <default>
 | Type | In Lua | Default value | Inspector |
 |---|---|---|---|
 | `number` / `float` | number | `1.5` | number box |
-| `int` / `integer` | integer | `3` | whole-number box |
+| `int` / `integer` | whole number | `3` | whole-number box |
 | `bool` / `boolean` | boolean | `true` | checkbox |
 | `string` | string | `"text"` | text box |
 | `Vector2` / `Vector3` / `Vector4` | vector | `Vector3(0, 1, 0)` | 2 to 4 number boxes |
-| `enum(A, B, C)` | integer: `0` for A, `1` for B, ... | one of the options, e.g. `B` | dropdown |
+| `enum(A, B, C)` | whole number: `0` for A, `1` for B, ... | one of the options, e.g. `B` | dropdown |
 | `Key` | a [`Key`](Input#keys) value | `Key.E` | dropdown of every key |
 | `Entity` | [Entity](Entity) or `nil` | `nil` | entity picker |
 | `Sector` | [Sector](Sector) or `nil` | `nil` | sector picker |
@@ -329,4 +333,4 @@ Remember to mutate `Global` (`Global.x = ...`) rather than replace it (`Global =
 would only change your own script's copy of the variable.
 
 For a fuller event bus, timers and other helpers, see
-[`docs/scripts/13_utilities.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/13_utilities.md).
+[`docs/scripts/13_utilities.md`](Utilities).

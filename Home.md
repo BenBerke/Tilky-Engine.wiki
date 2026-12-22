@@ -154,7 +154,7 @@ Common entity features include:
 
 ## Scripting
 
-Tilky Engine supports Lua scripting for custom gameplay behavior.
+Tilky Engine supports scripting in [Luau](Luau), a typed, sandboxed language based on Lua, for custom gameplay behavior. The script editor checks types as you write and lists warnings and errors before you press Play.
 
 Scripts can be attached to entities and used to define how objects behave during gameplay.
 
@@ -286,6 +286,10 @@ Reference pages for everything you can place in a level and everything a Lua scr
   script, step by step.
 - [Callback Functions](Callback-Functions) lists every function the engine calls on your
   scripts, when it calls it and in what order.
+- [Directives](Directives): `@editor` / `@export` blocks for code only the editor or only the
+  exported game gets, and `@define` for named values.
+- [Classes](Classes): `class`, `inherits`, `new` and `super`, for objects with fields and
+  methods, Java-style.
 
 ## World
 
@@ -307,7 +311,7 @@ Components are what give an entity its behaviour. Add them in the entity inspect
 | [Model](Model) | Model | A 3D model file (`.glb`, `.gltf`, `.obj`, ...). |
 | [Flipbook](Flipbook) | Flipbook | Plays a sprite animation (`.fpk` file) on one of the entity's sprites or UI sprites. |
 | [Audio Source](Audio-Source) | Audio Source | Plays a sound from the entity's position. |
-| [Script](Script) | Custom Script | Attaches a Lua script. |
+| [Script](Script) | Custom Script | Attaches a script, written in [Luau](Luau). |
 | [Player Controller](Player-Controller) | Player Controller | Built-in first-person movement and mouse look. |
 | [Camera](Camera) | Camera | Where the game is rendered from. |
 | [Collider](Collider) | Collider | A collision shape. It can also be a trigger volume. |
@@ -336,13 +340,22 @@ Every script can use these globals without setting anything up.
 | [Global](Globals) | A table shared by every script, for game-wide state that survives level changes. |
 | [mathT](mathT) | Maths helpers: clamping, interpolation, angles, random numbers, vector maths. |
 | [Vector2, Vector3, Vector4](Vector) | Positions, directions and colours, with `+ - * /`. |
+| [Renderer](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Renderer.md) | Post shaders, the vertex shader, shader values and fullbright. |
 
 Besides these, a script also gets `entity` (or `sector` in a sector script) and Lua's standard
-`math`, `string` and `table` libraries. `os`, `io` and coroutines are not available.
+`math`, `string`, `table`, `bit32` and `utf8` libraries. `os`, `io` and coroutines are not available.
 
 ## More
 
-- [Example Scripts](Example-Scripts) has ready-to-use example scripts: doors, lifts,
+- [Luau](Luau): the scripting language. Types, the script editor's warnings, what scripts can't do.
+- [Rendering Settings](Rendering-Settings): a level's texture filtering, distance fade, wall shading, sky and
+  particle limits, in **World Settings**.
+- **Shaders (advanced):** [Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Shaders.md) is the overview: making, previewing, turning on and
+  exporting them. Then [Post Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/PostShaders.md), [Vertex Shaders](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/VertexShaders.md) and
+  [Shader Examples](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/ShaderExamples.md).
+- [`docs/sector.md`](Sector) is the full Sector scripting API. The [Sector](Sector) page
+  here summarises it and explains what sectors are.
+- [`docs/scripts/`](Example-Scripts) has ready-to-use example scripts: doors, lifts,
   pickups, enemy AI, UI and more.
 
 ## Conventions used on every page

@@ -17,8 +17,8 @@ To follow along, double-click **Prefabs/Player/Player** in the Asset Browser and
 | Steer more in the air | **Player Controller > Air Control** (0.25) |
 | Jump higher | **Player Controller > Jump Strength** (280) |
 | Remove jumping | Set **Jump Strength** to 0 |
-| Change how far you can press a switch | **Player Controller > Use Reach** (64) |
-| Change the Use key | **Player Controller > Use Key** |
+| Change how far you can press a switch | **Player Controller > Use Reach** (64), and the same on the **QuickActions** script **> Use Reach** (it lets Use go through dead bodies) |
+| Change the Use key | **Player Controller > Use Key**, and the same on the **QuickActions** script **> Use Key** |
 | Be taller or shorter | **Player Controller > Eye Height** (41) |
 | Turn off the walking bob | Untick **Player Controller > View Bob**, or change **View Bob Amount** (8) |
 | Change how much explosions and big guns shake the view | **ViewFeel** script **> Shake Degrees** (1.4). Every shake, recoil, sway and gore field is on [Tune the feel](18-Tune-The-Feel). |
@@ -272,7 +272,7 @@ The kit comes with three hurting floor presets, in `Presets` (the fourth, **Secr
 | **Lava** | Hurts 10 a second (the suit protects here too), with the `Liquid` and `Lava` tags and the lava floor |
 
 They are floor presets: they go on one floor of a sector, not the whole sector. Click the sector and, on the floor that
-should hurt, pick one from **Presets...**, under **Make Door**. You can also drag the file from the Asset Browser onto
+should hurt, pick one from **Apply Preset** in the floor's **⋮** menu. You can also drag the file from the Asset Browser onto
 the floor in the Scene, or onto the sector on the map (that's its bottom floor). With several sectors selected, it goes
 to all of them. The preset replaces that floor's events, tags or look, but only the parts the preset has.
 
@@ -284,14 +284,16 @@ number in its **Set Toxic Damage** dispatch, and click **Save**. Every lava floo
 levels pick it up when they're opened. To change one floor only, edit it as usual. Your change turns blue.
 Right-click it to **Revert** it, or to **Apply to Preset** so every linked floor gets it.
 
-To make your own preset, set up one floor, click **Save as Preset...** on it and tick what it should hold. The
-**Save as Preset...** under the sector's name saves from the whole sector instead, with its light and scripts.
+To make your own preset, set up one floor, choose **Save as Preset...** in its **⋮** menu and tick what it should hold. The
+The same item in the **⋮** menu beside the sector's name saves from the whole sector instead, with its light and scripts.
 
 A preset holds ordinary events and dispatches, so you can build the same floor by hand, with no script:
 
 1. Click the sector. On the floor that should hurt, open **Tags, Events and Dispatches** and add the
    event **Entity Stays In Sector**.
-2. Set **Filter Tags** to `Player` and **Interval** to 1, for once per second.
+2. Set **Filter Tags** to `Player` and **Interval** to 1, for once per second. Tick **Level Clock**, so the
+   floor hurts on the level's own beat, as in Doom. Without it each visit starts its own clock and a quick run
+   across the floor never hurts.
 3. Add a **Condition**: `RadSuit` equals 0. Now the suit protects you.
 4. Add a dispatch named **Hurt**: **Change Variable**, `IncomingDamage`, Set, 10.
 5. On it, click **+ Add Next Dispatch**, and choose the **Instigator** and its **Take Damage**.
@@ -301,7 +303,7 @@ Leave out the condition and the floor hurts even with a suit.
 
 ### A secret
 
-A secret is a floor, as in Doom. Draw the hidden room, click it, and on its floor pick **Secret** from **Presets...**
+A secret is a floor, as in Doom. Draw the hidden room, click it, and pick **Secret** from **Apply Preset** in its floor's **⋮** menu
 (or drag `Presets/Secret` onto it). The floor gets the `Secret` tag and two events: **On Start** counts it into
 `TotalSecrets`, and the first time the player stands on the floor it adds 1 to `Secrets`, shows "A secret is
 revealed!" and plays a sound. The Intermission shows the result. The preset also ticks **Secret (Automap)** on the
@@ -326,7 +328,7 @@ Doing the same with `Health` takes more care, because nothing caps it by itself.
 ### A crushing ceiling
 
 A crusher is a sector whose ceiling comes down to just above the floor, squashes whatever is under it, and goes back
-up, as in Doom. Draw the room, click it, and pick **Crusher** from the **Presets...** under the sector's name (or drag
+up, as in Doom. Draw the room, click it, and pick **Crusher** from **Apply Preset** in the **⋮** menu beside the sector's name (or drag
 `Presets/Crusher` onto it on the map). It is a whole-sector preset: it gives the sector the **Crusher** script
 (`Scripts/World/Crusher.lua`) and gives its floor 1 five dispatches, each a **Call Lua Function** on that script:
 

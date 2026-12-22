@@ -34,6 +34,12 @@ end
 | [`LoadNextLevel()`](#loadnextlevel) | | Switches to the next level in the project's order at the end of this frame. |
 | [`Levels()`](#levels) | table | Every level in Project Settings > Levels, in order. |
 | [`RestartLevel()`](#restartlevel) | | Loads the current level again at the end of this frame. |
+| [`SaveGame(slot, [title])`](Saving-and-Loading#saved-games) | | Saves the whole game into a slot at the end of this frame. |
+| [`LoadGame(slot)`](Saving-and-Loading#saved-games) | boolean | Loads a saved game at the end of this frame and carries on from there. |
+| [`HasSaveGame(slot)`](Saving-and-Loading#saved-games) | boolean | Whether a slot has a saved game. |
+| [`DeleteSaveGame(slot)`](Saving-and-Loading#saved-games) | boolean | Deletes a saved game. |
+| [`GetSaveGame(slot)`](Saving-and-Loading#saved-games) | table or `nil` | A saved game's title, level and date, without loading it. |
+| [`GetSaveGames()`](Saving-and-Loading#saved-games) | list of tables | Every saved game, newest first. |
 | [`Pause()`](#pause) | | Stops game time and frees the cursor, for a pause menu. |
 | [`Quit()`](#quit) | | Ends the game at the end of this frame. |
 
@@ -313,8 +319,9 @@ nothing within `length`, the result is `nil`. Otherwise it is a table:
 - **Entities**, depending on `requireCollider`:
   - `true`: only entities with an active, non-trigger [Collider](Collider). Sphere, capsule
     and box shapes are all used.
-  - `false`: every entity with a [Transform](Transform), using a box the size of its
-    `scale`, standing on its position. Colliders are ignored. This also hits things like
+  - `false`: every entity with a [Transform](Transform), using its box (`entity.boxSize`,
+    see [Entity](Entity#scripting)) standing on its position: its sprite as drawn, else its
+    model, else 64 units times its scale. Colliders are ignored. This also hits things like
     invisible markers, so `true` is usually what you want.
 
 For a ray from a camera through the crosshair, use
@@ -360,6 +367,44 @@ don't stop rays.
 ```lua
 -- Shoot a switch: its Receive Ray (Bullet) event opens the door.
 entity.camera:Raycast(2000, true, RayType.Bullet)
+```
+
+---
+
+## Raycast2D
+
+```lua
+Game.Raycast2D(origin, direction, length, ignoredEntityID, requireCollider, [rayType])   -- table or nil
+```
+
+Doom-style autoaim. It takes the same arguments and returns the same table as [`Raycast`](#raycast),
+but the ray runs over the **top-down map**: `direction.y` is ignored, and `origin.y` is the eye
+height it looks from. It hits the first entity that can be seen at **any** up or down angle along
+that line, so you can aim at a monster on a ledge or down in a pit without looking up or down.
+
+What can be seen narrows as the ray goes, as in Doom: every step, ledge, low ceiling, floor and
+ceiling it passes over hides whatever is behind it at those angles. A closed door or a step taller
+than the opening blocks it completely, and that wall is the hit. Gateways, linedefs with **Blocks
+Rays**, `requireCollider` and `rayType` work as in `Raycast`.
+
+How the table differs from `Raycast`:
+
+- `length` and `distance` are measured top-down.
+- For an **entity**, `position` is the middle of the part of it that shows. Aim the real shot there.
+- For a **wall** or **linedef**, `position.y` is `origin.y`.
+- A **floor** or **ceiling** hit is where the last of the view closed.
+- `normal` is always level (`y = 0`) except on floors and ceilings.
+
+```lua
+-- Autoaim: find a target along the player's facing, then fire the real ray at it.
+local eye = entity.camera:GetEyePosition()
+local forward = Vector3(math.sin(math.rad(entity.camera.yaw)), 0, math.cos(math.rad(entity.camera.yaw)))
+
+local aim = Game.Raycast2D(eye, forward, 2000, entity.id, true)
+local direction = forward
+if aim ~= nil and aim.entity ~= nil then direction = aim.position - eye end
+
+local hit = Game.Raycast(eye, direction, 4000, entity.id, true, RayType.Bullet)
 ```
 
 ---
@@ -850,7 +895,7 @@ while testing, such as cheats or a debug overlay. Assigning to either raises an 
 
 Code behind `if Game.isEditor` still ships in the exported game; it just doesn't run there. To leave
 it out of the game entirely, put it between `@editor` and `@end` instead. See
-[Directives](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/wiki/Directives.md).
+[Directives](Directives).
 
 ---
 

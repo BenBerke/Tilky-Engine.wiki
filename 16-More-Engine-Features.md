@@ -39,7 +39,7 @@ An event belongs to an entity, a sector, a wall, a linedef or the level.
 | **Fields** | Set Field, Set Sprite, Set UI Text |
 | **Enemies** | Pathfinder, Monster AI, Noise Alert |
 | **Sound** | Play Sound, Music |
-| **Game** | Load Level, Pause Game, Resume Game, Quit Game, Show Message |
+| **Game** | Load Level, Save Game, Load Game, Pause Game, Resume Game, Quit Game, Show Message |
 | **Logic** | Change Variable, Relay, Reset Events, Call Function |
 
 Hover over a setting in the editor to see its tooltip.
@@ -104,10 +104,10 @@ A sector preset is part of a sector saved as a file, so one click gives another 
 **Crusher** ([page 12](12-Inside-The-Player#a-crushing-ceiling)).
 
 - **Save as Preset...** saves events and dispatches, tags, floor or ceiling look, light or scripts. You tick which. The
-  file goes in `Presets`. The one under the sector's name saves from the whole sector (its tags, events and dispatches
-  are floor 1's); the one on each floor, under **Make Door**, saves that floor's tags, events and dispatches and its
+  file goes in `Presets`. The one in the **⋮** menu beside the sector's name saves from the whole sector (its tags, events and dispatches
+  are floor 1's); the one in each floor's **⋮** menu saves that floor's tags, events and dispatches and its
   look (a floor has no light or scripts).
-- **Presets...** applies one, to the whole sector or to that floor, of every selected sector. So does dragging the file
+- **Apply Preset**, in the same menus, applies one, to the whole sector or to that floor, of every selected sector. So does dragging the file
   onto a sector: a preset with only floor parts lands on the floor under the cursor.
 - A linked sector or floor shows a **Preset** bar (at the top of the inspector, or of the floor): **Open**,
   **Revert All**, **Apply All** and **Unlink**, and a list of what you changed there.
@@ -217,7 +217,7 @@ result, which is often easier than switching between the map and the game. See [
 
 ## Writing your own scripts
 
-Eventually you'll want something dispatches can't do. Scripts use the **Lua** language, and aren't as hard as you'd
+Eventually you'll want something dispatches can't do. Scripts use the **Luau** language, a version of Lua, and aren't as hard as you'd
 expect. Start with [Getting Started with Scripting](Getting-Started-with-Scripting).
 
 The kit's scripts are a good place to learn, since each one has one job and explains itself at the top:
@@ -237,7 +237,9 @@ A script's `public` values appear in the inspector, which is how the kit's scrip
 A script can also talk to dispatches: it can read and set variables, and **Lua Signal** events catch what it sends with
 `Game.Signal`.
 
-Things you can only do from a script include saving the game. See [Saving and Loading](Saving-and-Loading).
+Saving the whole game works both ways: the **Save Game** and **Load Game** dispatches, or `Game.SaveGame` and
+`Game.LoadGame` in a script. Keeping single values, like options or unlocked levels, needs a script. See
+[Saving and Loading](Saving-and-Loading).
 
 The reference pages are [Entity](Entity), [Game](Game), [Input](Input),
 [Callback Functions](Callback-Functions) and [Invoke](Invoke).

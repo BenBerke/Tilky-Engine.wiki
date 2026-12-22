@@ -1,6 +1,6 @@
 # Lua Script Examples
 
-Copy-paste-ready Lua scripts for Tilky. Every example is a complete script: drop it into your
+Copy-paste-ready scripts for Tilky, written in [Luau](Luau). Every example is a complete script: drop it into your
 project's `Assets` folder (any sub-folder is fine), attach it in the inspector, and fill in
 its public fields.
 
@@ -24,6 +24,7 @@ its public fields.
 | [16_camera_effects.md](Camera-Effects) | FOV kick, zoom, head bob, screen shake |
 | [17_level_flow.md](Level-Flow) | Teleporters, checkpoints, kill counters, level exit |
 | [18_debugging.md](Debugging) | Print helpers, raycast inspector, safe calls |
+| [19_shaders.md](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/19_shaders.md) | Damage flash, underwater, night vision, fades, highlights, vertex effects (advanced) |
 
 ---
 
@@ -38,7 +39,7 @@ variables.
 | `OnEnable()` | When the script becomes active (before `Start` the first time) |
 | `Start()` | Once, the first time the script is active. All scripts already exist by now |
 | `Update()` | Every frame. Use `GameTime.deltaTime` (seconds) for anything time-based |
-| `FixedUpdate()` | On a fixed 60 Hz step. `GameTime.fixedDeltaTime` is the step length |
+| `FixedUpdate()` | On a fixed step (Project Settings > Fixed Update Rate, 35 Hz by default). `GameTime.fixedDeltaTime` is the step length |
 | `OnDisable()` | When the script or its Entity is disabled |
 | `OnDestroy()` | When the script is torn down (`Destroy()`, a level change). Not when the game ends |
 
@@ -61,8 +62,8 @@ console and logged, and the script keeps running.
 | `Vector2`, `Vector3`, `Vector4` | Constructors: `Vector3(x, y, z)`. Support `+ - * /` (with a vector or a number), unary `-`, `==` and `tostring` |
 | `Global` | One table shared by **every** script. Kept across level changes, empty again each time the game starts |
 
-Only the Lua `base`, `math`, `table` and `string` libraries are loaded. There is **no** `os`, `io`,
-`require`, or `coroutine`. Do timing with a variable and `GameTime.deltaTime` (see
+Only Lua's basic functions and its `math`, `table`, `string`, `bit32` and `utf8` libraries are loaded.
+There is **no** `os`, `io`, `require`, or `coroutine`. Do timing with a variable and `GameTime.deltaTime` (see
 [13_utilities.md](Utilities)).
 
 ### Public fields
@@ -99,12 +100,11 @@ Full syntax and all types are in [02_public_fields.md](Public-Fields).
 
 ## Things that will bite you
 
-1. **Vectors in variables are copies.** `transform.position.y = 5` moves the entity, but
-   `local p = transform.position; p.y = 5` only changes `p`. Write it back:
+1. **A `Vector3` in a variable can't be changed.** `transform.position.y = 5` moves the entity, but
+   `local p = transform.position; p.y = 5` is an error. Make a new vector and write it back:
    ```lua
    local p = transform.position
-   p.y = 5
-   transform.position = p
+   transform.position = Vector3(p.x, 5, p.z)
    ```
 2. **Vector math makes new vectors.** `a + b`, `v * 2`, `v / 2` and `-v` work and return a new
    vector, so `transform.position = transform.position + offset` is the way to move something.
@@ -139,9 +139,9 @@ Full syntax and all types are in [02_public_fields.md](Public-Fields).
 
 ## How these examples were checked
 
-Every script in this folder was syntax-checked and executed for several hundred simulated frames
-against a strict mock of the bindings (any member that doesn't exist in the real API raises an
-error) on Lua 5.5. That catches typos and misuse of the API, but the scripts have **not** been
+Every script in this folder passes the script editor's checks in Luau: it compiles, and uses only
+functions and properties the engine has, with the right number of arguments. Earlier versions also ran
+for several hundred simulated frames against a mock of the API. The scripts have **not** been
 played inside the engine itself, so expect to tune numbers (speeds, distances, heights) to your
 level's scale.
 

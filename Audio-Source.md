@@ -36,6 +36,12 @@ For a sound that just has to play once (a gunshot, a click) you don't need this 
 - The **listener**, the "ears", is at the active [Camera](Camera), facing where it looks. It is
   at eye height when that camera's entity is the active [Player Controller](Player-Controller).
   Switching cameras moves the ears too. With no active camera the listener stays where it was.
+- Sounds carry through [gateways](Wall). A sound on the far side of one plays where it would be
+  if the gateway weren't there: as far away, and from the same direction, as it would look through
+  the opening. Chains of gateways count too, up to **Gateway Depth** in
+  [Rendering Settings](Rendering-Settings). When a sound can be heard both directly and through
+  gateways, the shortest way wins. It sticks to that way until another is at least 10% shorter,
+  so it doesn't jump back and forth. Like any sound, it isn't blocked by walls.
 
 ### Playing
 
@@ -274,4 +280,4 @@ function Update()
 end
 ```
 
-More sound scripts are in [`docs/scripts/15_audio.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/15_audio.md).
+More sound scripts are in [`docs/scripts/15_audio.md`](Audio).

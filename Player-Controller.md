@@ -254,4 +254,4 @@ end
 ```
 
 More player scripts (jump pads, sprint stamina and more) are in
-[`docs/scripts/03_player.md`](https://github.com/BenBerke/Tilky-Engine/blob/main/docs/scripts/03_player.md).
+[`docs/scripts/03_player.md`](Player).

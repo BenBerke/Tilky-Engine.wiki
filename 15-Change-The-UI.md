@@ -3,12 +3,13 @@
 [Page 10](10-Finish-Your-Game) showed what the layouts are. This page shows how they're wired up, so you
 can add to them.
 
-Double-click **UI Layouts/HUD** to follow along. Click things in the UI Editor and look at their inspectors.
+Double-click **UI Layouts/HUD** to follow along. It opens in the UI panel. Click things there and look at them in
+the Inspector.
 
 ## What things draw on top of
 
 - **UI Text** always draws above every picture.
-- Pictures draw in order of their **Draw Order**, from lowest to highest. It's a number on the **UI Sprite**.
+- Pictures draw in order of their **Draw Order**, from lowest to highest. It's a number on the **Image** component.
 - This is across all layouts. A picture on the HUD and a picture on the Pause Menu use the same order.
 
 The weapon in your hands is the HUD's **Weapon View** picture, with **Draw Order** -1. That keeps it under the status bar
@@ -47,7 +48,7 @@ dispatch is a **Set Field** on the color:
 
 The easy way is **UI Text**, which uses a font:
 
-1. Add a new entity in the layout, with a **UI Text** component.
+1. Add a new entity in the layout, with a **Text** component.
 2. Turn on **Show Variable** and pick the variable.
 3. Set the **Prefix** and **Suffix** if you like, such as `Darts: `.
 
@@ -90,6 +91,27 @@ the player's death opens the Death Screen.
 ```
 
 `MenuState` is why Esc won't open the pause menu on the death screen. It's set to 2 there, so neither event runs.
+
+## The Save Game and Load Game menus
+
+**Save Game** and **Load Game** on the Pause Menu work like Options: they hide the list and show everything tagged
+`Save Menu` or `Load Menu`. Each row is a dark box with the **SaveSlot** script, which writes the level's name and
+the date into the two texts on it (named after the row, such as **Save Slot 1 Name**). Its **Slot** field is the save
+file it shows, and **Mode** is `save` or `load`.
+
+The rest is the **SaveGames** script on **Save Control**, which is always enabled. It sends Lua Signals, and Pause
+Control has a **Lua Signal** event for each:
+
+```
+   "Open Save Menu", "Open Load Menu"   F6 or F9 before anything was saved: open the pause menu on that list
+   "Quick Save Ask"                     F6: open the pause menu on the question
+   "Overwrite Ask"                      a filled slot was picked: the list goes, the question shows
+   "Overwrite Back"                     N: the question goes, the list comes back
+   "Overwrite Done", "Save Menu Done"   Y, or an empty slot: everything goes and the game runs again
+```
+
+The save itself happens once the game is running again, so a loaded game isn't paused. The Main Menu layout has
+the Load Game list only, with **Main Menu** ticked on its Save Control.
 
 ## The Options menu
 

@@ -41,7 +41,7 @@ a Rigidbody and a Collider.
 |---|---|
 | **Free** | Nothing: the height is whatever `position.y` says. The default. |
 | **Floor** | `position.y` is always the height of the floor under it. |
-| **Ceiling** | Its top always touches the ceiling above it. The top is its highest active sprite (`scale.z` tall) or solid collider; with neither, `scale.y` is used. |
+| **Ceiling** | Its top always touches the ceiling above it. The top is its highest active sprite (as tall as it is drawn) or solid collider; with neither, its [box](Entity#scripting) height (`entity.boxSize.y`) is used. |
 
 It is applied every frame, so the entity rides lifts, doors and moving floors and snaps straight up
 or down steps and ledges. In a sector with stacked floors it uses the floor nearest its feet. It is
@@ -56,15 +56,24 @@ Transform section.
 
 ### Scale
 
-`scale` means something different to each component that reads it:
+`scale` is a multiplier: `1, 1, 1` (the default) draws everything at its own size, `2, 2, 2`
+twice as big. Each component that reads it multiplies its own size:
 
-| Used by | How |
-|---|---|
-| [Sprite](Sprite) | `scale.x` is the sprite's **width**, `scale.z` its **height**. `scale.y` is not used. |
-| [Model](Model) | Multiplies the model on each axis. |
-| [Collider](Collider) | Multiplies its size and offset: a radius by `scale.x`, a capsule's height by `scale.y`, a box on each axis. See [Size and scale](Collider#size-and-scale). |
+| Used by | Size at scale 1 | How the scale is used |
+|---|---|---|
+| [Sprite](Sprite) | The picture's pixel size over the project's **Texels Per Unit** (1 by default: a 62 × 58 picture is 62 × 58 units). | `scale.x` multiplies the width, `scale.y` the height. `scale.z` is not used. |
+| [Model](Model) | 64 units on its longest side. | Multiplies the model on each axis. |
+| [Collider](Collider) | Its own size, in world units. | Multiplies its size and offset: a radius by `scale.x`, a capsule's height by `scale.y`, a box on each axis. See [Size and scale](Collider#size-and-scale). |
+| Rays without `requireCollider` | The entity's box, see `entity.boxSize` in [Entity](Entity#scripting). | |
 
-New entities start at `64, 64, 64`.
+On the 2D map, the entity's square is 16 units across times `scale.x` by `scale.z` (**User
+Settings > Entity Square Size** changes the 16). Sprites and colliders don't change it: the
+collider outlines show a collider's real size.
+
+Projects saved by engine 2.2.x and older used the scale as a size in units (the old default was
+`64, 64, 64`). They are converted when opened, so nothing changes size, and saved the new way.
+Scripts that read or write `transform.scale` as a size need changing by hand: use
+`entity.sprite.size` or `entity.boxSize` for an entity's size.
 
 ### Rotation
 
@@ -82,13 +91,28 @@ turns it left and right the same way as camera `yaw`, so Y `90` faces +X. The ro
 
 It does not move the camera. The camera has its own `yaw` and `pitch` (see [Camera](Camera)).
 
+### Parenting
+
+An entity with a parent ([Entity parenting](Entity#parenting)) still has its world
+`position`, `rotation` and `scale` here: everything reads those. The engine keeps them following
+the parent every frame. `localPosition`, `localRotation` and `localScale` are the same values
+measured from the parent; writing them places the entity relative to it at once.
+
+```lua
+-- A turret on a tank: 20 units above and 10 in front of it, whichever way the tank faces.
+function Start()
+    entity:SetParent(Game.FindEntity("Tank"))
+    entity.transform.localPosition = Vector3(0, 20, 10)
+end
+```
+
 ## In the editor
 
 | Field | Lua | Default | Notes |
 |---|---|---|---|
 | **Position** (X, Y, Z) | `position` | `0, 0, 0` | World position of the entity's pivot. |
 | **Rotation** (X, Y, Z) | `rotation` | `0, 0, 0` | Degrees in the inspector, a quaternion in Lua. |
-| **Scale** (X, Y, Z) | `scale` | `64, 64, 64` | See [Scale](#scale). |
+| **Scale** (X, Y, Z) | `scale` | `1, 1, 1` | A multiplier. See [Scale](#scale). |
 | **Height Mode** | `heightMode` | Free | Under the Snap to Wall button. See [Height Mode](#height-mode). |
 
 ## Scripting
@@ -98,7 +122,10 @@ It does not move the camera. The camera has its own `yaw` and `pitch` (see [Came
 | `isValid` | boolean | read-only | `false` if the entity or its Transform is gone. |
 | `position` | Vector3 | read/write | Pivot position. Setting it updates sector membership this frame. |
 | `rotation` | Vector4 | read/write | Quaternion `(x, y, z, w)`. Normalised when written. |
-| `scale` | Vector3 | read/write | |
+| `scale` | Vector3 | read/write | A multiplier, `1` = as authored. See [Scale](#scale). |
+| `localPosition` | Vector3 | read/write | Position relative to the parent: turned and scaled with it. The same as `position` without a parent. See [Parenting](#parenting). |
+| `localRotation` | Vector4 | read/write | Rotation relative to the parent. The same as `rotation` without a parent. |
+| `localScale` | Vector3 | read/write | Scale relative to the parent (multiplied by the parent's). The same as `scale` without a parent. |
 | `relativeHeight` | number | read/write | Height of the base collider's bottom above the floor. Physics overwrites it every frame on physics bodies. |
 | `heightMode` | HeightMode | read/write | `HeightMode.Free`, `HeightMode.Floor` or `HeightMode.Ceiling`. See [Height Mode](#height-mode). |
 | `sectorIndex` | integer | read-only | Internal index of the current sector, `-1` outside the map. Use `entity:GetSector()` instead: it returns the sector itself and survives map edits. |
@@ -125,12 +152,11 @@ direction is ignored. Pass `false` to tilt up and down as well (never any roll).
 such as sprites and characters usually want the default.
 
 You can change one component directly: `entity.transform.position.x = 5` moves the entity. A
-vector stored in a variable is a copy, so assign it back when you've changed it:
+`Vector3` stored in a variable is a value, so make a new one and assign it:
 
 ```lua
 local p = entity.transform.position
-p.x = 5                                 -- only changes p
-entity.transform.position = p           -- moves the entity
+entity.transform.position = Vector3(5, p.y, p.z)
 ```
 
 ### Moving things that have a Rigidbody
